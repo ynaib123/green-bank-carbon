@@ -1,0 +1,15 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:16
+    container_name: greenbank-postgres
+    environment:
+      POSTGRES_USER: green
+      POSTGRES_PASSWORD: green
+      POSTGRES_DB: greenbank
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
