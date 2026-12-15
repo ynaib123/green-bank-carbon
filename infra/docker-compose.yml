@@ -1,15 +1,42 @@
-version: "3.8"
 services:
   postgres:
     image: postgres:16
-    container_name: greenbank-postgres
     environment:
-      POSTGRES_USER: green
-      POSTGRES_PASSWORD: green
+      POSTGRES_USER: ${DATABASE_USERNAME:?Set DATABASE_USERNAME in .env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
       POSTGRES_DB: greenbank
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    secrets:
+      - database_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d greenbank"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ../backend
+    env_file:
+      - ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/greenbank
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+    ports:
+      - "8081:8081"
+    secrets:
+      - source: database_password
+        target: spring.datasource.password
+
+secrets:
+  database_password:
+    file: ../secrets/database_password.txt
+
 volumes:
   pgdata:
