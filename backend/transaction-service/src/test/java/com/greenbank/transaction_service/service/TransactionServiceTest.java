@@ -3,10 +3,15 @@ package com.greenbank.transaction_service.service;
 import com.greenbank.transaction_service.dto.TransactionCreateRequest;
 import com.greenbank.transaction_service.dto.TransactionResponse;
 import com.greenbank.transaction_service.entity.Transaction;
+import com.greenbank.transaction_service.entity.ActivityCategory;
+import com.greenbank.transaction_service.repository.ActivityCategoryRepository;
 import com.greenbank.transaction_service.repository.TransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
@@ -23,6 +28,7 @@ import static org.mockito.Mockito.*;
 class TransactionServiceTest {
 
     @Mock TransactionRepository repo;
+    @Mock ActivityCategoryRepository categories;
     @Mock CarbonFactorService carbon;
 
     @InjectMocks TransactionService service;
@@ -30,8 +36,9 @@ class TransactionServiceTest {
     @Test
     void create_shouldNormalizeFields_setCreatedAt_save_andReturnResponse() {
         // given
+        when(categories.findById("GROCERIES")).thenReturn(Optional.of(
+                ActivityCategory.builder().code("GROCERIES").active(true).build()));
         TransactionCreateRequest req = new TransactionCreateRequest(
-                1L,
                 " groceries ",
                 " ma ",
                 " card ",
@@ -40,7 +47,8 @@ class TransactionServiceTest {
         );
 
         // carbon factor expected to be called with amount + merchantCategory (normalized in entity)
-        when(carbon.computeKg(new BigDecimal("120.50"), "GROCERIES"))
+        when(carbon.computeKg(
+                eq(new BigDecimal("120.50")), eq("GROCERIES"), eq("MA"), any()))
                 .thenReturn(new BigDecimal("0.241"));
 
         when(repo.save(any(Transaction.class))).thenAnswer(inv -> {
@@ -51,7 +59,7 @@ class TransactionServiceTest {
         });
 
         // when
-        TransactionResponse res = service.create(req);
+        TransactionResponse res = service.create(req, 1L);
 
         // then
         assertThat(res.id()).isEqualTo(10L);
@@ -76,7 +84,8 @@ class TransactionServiceTest {
         ));
 
         // verify carbon called with normalized merchantCategory
-        verify(carbon).computeKg(new BigDecimal("120.50"), "GROCERIES");
+        verify(carbon).computeKg(
+                eq(new BigDecimal("120.50")), eq("GROCERIES"), eq("MA"), any());
     }
 
     @Test
@@ -93,31 +102,29 @@ class TransactionServiceTest {
                 .createdAt(Instant.parse("2025-12-23T06:10:25Z"))
                 .build();
 
-        when(repo.findById(5L)).thenReturn(Optional.of(t));
-        when(carbon.computeKg(new BigDecimal("10.00"), "GROCERIES"))
-                .thenReturn(new BigDecimal("0.020"));
-
+        t.setCarbonKgCo2e(new BigDecimal("0.020"));
+        when(repo.findByIdAndUserId(5L, 1L)).thenReturn(Optional.of(t));
         // when
-        TransactionResponse res = service.get(5L);
+        TransactionResponse res = service.get(5L, 1L);
 
         // then
         assertThat(res.id()).isEqualTo(5L);
         assertThat(res.userId()).isEqualTo(1L);
         assertThat(res.carbonKg()).isEqualByComparingTo("0.020");
 
-        verify(repo).findById(5L);
-        verify(carbon).computeKg(new BigDecimal("10.00"), "GROCERIES");
+        verify(repo).findByIdAndUserId(5L, 1L);
+        verify(carbon, never()).computeKg(any(), any(), any(), any());
     }
 
     @Test
 void get_shouldThrowNoSuchElementException_whenNotFound() {
-    when(repo.findById(99L)).thenReturn(Optional.empty());
+    when(repo.findByIdAndUserId(99L, 1L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.get(99L))
+    assertThatThrownBy(() -> service.get(99L, 1L))
             .isInstanceOf(java.util.NoSuchElementException.class)
             .hasMessageContaining("Transaction not found: 99");
 
-    verify(repo).findById(99L);
+    verify(repo).findByIdAndUserId(99L, 1L);
     verifyNoInteractions(carbon);
 }
 
@@ -127,33 +134,37 @@ void get_shouldThrowNoSuchElementException_whenNotFound() {
                 .id(1L).userId(1L).merchantCategory("GROCERIES")
                 .countryCode("MA").channel("CARD")
                 .amount(new BigDecimal("10.00")).currency("MAD")
+                .carbonKgCo2e(new BigDecimal("0.020"))
                 .createdAt(Instant.now())
                 .build();
 
         Transaction t2 = Transaction.builder()
-                .id(2L).userId(1L).merchantCategory("FUEL")
+                .id(2L).userId(1L).merchantCategory("TRANSPORT")
                 .countryCode("MA").channel("CARD")
                 .amount(new BigDecimal("50.00")).currency("MAD")
+                .carbonKgCo2e(new BigDecimal("0.500"))
                 .createdAt(Instant.now())
                 .build();
 
-        when(repo.findByUserId(1L)).thenReturn(List.of(t1, t2));
-        when(carbon.computeKg(new BigDecimal("10.00"), "GROCERIES")).thenReturn(new BigDecimal("0.020"));
-        when(carbon.computeKg(new BigDecimal("50.00"), "FUEL")).thenReturn(new BigDecimal("0.500"));
+        when(repo.findByUserIdAndMerchantCategoryContainingIgnoreCase(
+                eq(1L), eq(""), any(PageRequest.class)))
+                .thenReturn(new PageImpl<>(List.of(t1, t2)));
 
-        List<TransactionResponse> list = service.listByUser(1L);
+        Page<TransactionResponse> list = service.listByUser(1L, "", PageRequest.of(0, 20));
 
-        assertThat(list).hasSize(2);
-        assertThat(list.get(0).id()).isEqualTo(1L);
-        assertThat(list.get(1).id()).isEqualTo(2L);
+        assertThat(list.getContent()).hasSize(2);
+        assertThat(list.getContent().get(0).id()).isEqualTo(1L);
+        assertThat(list.getContent().get(1).id()).isEqualTo(2L);
 
-        verify(repo).findByUserId(1L);
+        verify(repo).findByUserIdAndMerchantCategoryContainingIgnoreCase(
+                1L, "", PageRequest.of(0, 20));
     }
 
     @Test
     void delete_shouldCallRepositoryDeleteById() {
-        service.delete(7L);
-        verify(repo).deleteById(7L);
+        when(repo.findByIdAndUserId(7L, 1L)).thenReturn(Optional.of(Transaction.builder().id(7L).build()));
+        service.delete(7L, 1L);
+        verify(repo).deleteByIdAndUserId(7L, 1L);
         verifyNoInteractions(carbon);
     }
 }

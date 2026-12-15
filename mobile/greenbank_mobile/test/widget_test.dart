@@ -1,30 +1,98 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:greenbank_mobile/data/carbon_api.dart';
 import 'package:greenbank_mobile/main.dart';
+import 'package:greenbank_mobile/models/carbon_activity.dart';
+import 'package:greenbank_mobile/models/carbon_dashboard_summary.dart';
+
+class FakeCarbonRepository implements CarbonActivityRepository {
+  List<CarbonActivity> activities = [
+    CarbonActivity(
+      id: 1,
+      category: 'TRANSPORT',
+      amount: 25,
+      currency: 'MAD',
+      carbonKg: 0.1,
+      createdAt: DateTime(2026, 12, 15),
+    ),
+  ];
+  String? error;
+
+  @override
+  Future<List<CarbonActivity>> fetchActivities() async {
+    if (error != null) throw Exception(error);
+    return activities;
+  }
+
+  @override
+  Future<CarbonDashboardSummary> fetchDashboard() async =>
+      CarbonDashboardSummary(
+        totalCarbonKgCo2e: activities.fold(
+          0,
+          (total, activity) => total + activity.carbonKg,
+        ),
+        activityCount: activities.length,
+      );
+
+  @override
+  Future<CarbonActivity> createActivity({
+    required String category,
+    required double amount,
+  }) async {
+    final activity = CarbonActivity(
+      id: activities.length + 1,
+      category: category,
+      amount: amount,
+      currency: 'MAD',
+      carbonKg: 0.2,
+      createdAt: DateTime(2026, 12, 15),
+    );
+    activities = [...activities, activity];
+    return activity;
+  }
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('shows carbon summary and activity from the repository', (
+    tester,
+  ) async {
+    await tester.pumpWidget(GreenBankApp(repository: FakeCarbonRepository()));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Green Bank Carbon'), findsOneWidget);
+    expect(find.text('0.100 kg CO₂e'), findsOneWidget);
+    expect(find.text('Transport'), findsOneWidget);
+    expect(find.text('25.00 MAD · 15/12/2026'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('validates and creates an activity', (tester) async {
+    final repository = FakeCarbonRepository();
+    await tester.pumpWidget(GreenBankApp(repository: repository));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Ajouter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saisis un montant supérieur à 0.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), '42.50');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+
+    expect(repository.activities, hasLength(2));
+    expect(find.text('Activité enregistrée.'), findsOneWidget);
+    expect(find.text('0.300 kg CO₂e'), findsOneWidget);
+  });
+
+  testWidgets('surfaces API errors and offers retry', (tester) async {
+    final repository = FakeCarbonRepository()..error = 'API indisponible';
+    await tester.pumpWidget(GreenBankApp(repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Impossible de charger les activités.'), findsOneWidget);
+    expect(find.textContaining('API indisponible'), findsOneWidget);
+    expect(find.text('Réessayer'), findsOneWidget);
   });
 }

@@ -17,10 +17,23 @@ public class Transaction {
     private Long id;
 
     @NotNull
+    @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    private AppUser user;
+
     @NotBlank @Size(max = 60)
+    @Column(name = "merchant_category", nullable = false, length = 60)
     private String merchantCategory;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "merchant_category", referencedColumnName = "code",
+            insertable = false, updatable = false,
+            foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    private ActivityCategory category;
 
     @NotBlank @Size(max = 2)
     private String countryCode;
@@ -31,6 +44,9 @@ public class Transaction {
     @NotNull @DecimalMin("0.01")
     @Digits(integer = 12, fraction = 2)
     private BigDecimal amount;
+
+    @Column(name = "carbon_kg_co2e", precision = 14, scale = 4)
+    private BigDecimal carbonKgCo2e;
 
     @NotBlank @Size(max = 3)
     private String currency;
