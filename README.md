@@ -23,7 +23,7 @@ un tableau de bord et des défis.
 3. Démarrer PostgreSQL et l’API :
 
    ```sh
-   docker compose -f infra/docker-compose.yml up --build
+   docker compose --env-file .env -f infra/docker-compose.yml up --build
    ```
 
 4. API : `http://localhost:8081`; santé : `http://localhost:8081/actuator/health`.
@@ -41,7 +41,7 @@ n’est créé.
 Arrêt des conteneurs :
 
 ```sh
-docker compose -f infra/docker-compose.yml down
+docker compose --env-file .env -f infra/docker-compose.yml down
 ```
 
 ## Lancer le mobile
@@ -53,8 +53,9 @@ flutter pub get
 flutter run
 ```
 
-L’émulateur Android utilise `http://10.0.2.2:8081`. Pour un téléphone physique,
-fournir l’adresse IP locale de la machine :
+L’URL de l’API est choisie automatiquement : `http://10.0.2.2:8081` sur
+l’émulateur Android, `http://localhost:8081` sur Windows et les navigateurs.
+Pour un téléphone physique, fournir l’adresse IP locale de la machine :
 
 ```sh
 flutter run --dart-define=CARBON_API_BASE_URL=http://192.168.1.10:8081

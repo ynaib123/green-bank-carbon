@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import 'data/auth_api.dart';
@@ -21,10 +23,15 @@ class GreenBankApp extends StatelessWidget {
   final AuthRepository? authRepository;
   final TokenStore? tokenStore;
 
-  static const _apiBaseUrl = String.fromEnvironment(
+  static const _configuredApiBaseUrl = String.fromEnvironment(
     'CARBON_API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8081',
   );
+  static String get _apiBaseUrl {
+    if (_configuredApiBaseUrl.isNotEmpty) return _configuredApiBaseUrl;
+    return defaultTargetPlatform == TargetPlatform.android
+        ? 'http://10.0.2.2:8081'
+        : 'http://localhost:8081';
+  }
 
   @override
   Widget build(BuildContext context) {
