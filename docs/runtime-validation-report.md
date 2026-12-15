@@ -26,7 +26,7 @@ du [plan du projet](../PLAN.md) ne sont pas couvertes par ce verdict.
 
 ## Environnement et commandes
 
-- Backend : `backend/transaction-service`, Spring Boot 3.5.9, Java local 25.
+- Backend : `backend`, Spring Boot 3.5.9, Java local 25.
 - Base : PostgreSQL 16 dans Docker Compose.
 - Mobile : Flutter 3.47.8 / Dart 3.13.7.
 - Tests backend :

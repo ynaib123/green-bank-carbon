@@ -7,10 +7,9 @@ un tableau de bord et des défis.
 
 ## Organisation
 
-- `backend/transaction-service/` : API Java/Spring Boot, migrations Flyway et tests.
-- `mobile/greenbank_mobile/` : application Flutter Android.
+- `backend/` : API Java/Spring Boot, migrations Flyway et tests.
+- `mobile/` : application Flutter.
 - `infra/` : Docker Compose pour PostgreSQL et l’API.
-- `web/` : module web historique conservé ; son périmètre n’est pas encore migré.
 - `PLAN.md` : état détaillé des étapes terminées, en cours et à faire.
 - `postman/` : collection des appels API de démonstration.
 
@@ -46,7 +45,7 @@ docker compose --env-file .env -f infra/docker-compose.yml down
 
 ## Lancer le mobile
 
-Depuis `mobile/greenbank_mobile` :
+Depuis `mobile` :
 
 ```sh
 flutter pub get
@@ -63,7 +62,7 @@ flutter run --dart-define=CARBON_API_BASE_URL=http://192.168.1.10:8081
 
 ## Tests
 
-Backend, depuis `backend/transaction-service` :
+Backend, depuis `backend` :
 
 ```sh
 ./mvnw test
@@ -71,7 +70,7 @@ Backend, depuis `backend/transaction-service` :
 
 Sous Windows PowerShell, utiliser `.\mvnw.cmd test`.
 
-Mobile, depuis `mobile/greenbank_mobile` :
+Mobile, depuis `mobile` :
 
 ```sh
 flutter test

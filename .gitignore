@@ -13,7 +13,7 @@ secrets/database_password.txt
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
 **/pubspec.lock
-!mobile/greenbank_mobile/pubspec.lock
+!mobile/pubspec.lock
 
 # IDE and operating-system files
 .idea/

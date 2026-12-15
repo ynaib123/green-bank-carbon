@@ -90,13 +90,9 @@ pas de test ou de démonstration complète reste « en cours ».
 ## Organisation des dossiers
 
 ```text
-backend/transaction-service/  API Spring Boot, migrations, tests, Dockerfile
+backend/                      API Spring Boot, migrations, tests, Dockerfile
 infra/                        Docker Compose et services locaux
-mobile/greenbank_mobile/      Application Flutter et tests
-web/                          Interface web existante, conservée séparément
+mobile/                       Application Flutter et tests
 docs/                         Rapport et documentation de projet à produire
 postman/                      Collection API
 ```
-
-Ne pas supprimer `web/` : c’est un module déjà présent dans le dépôt et son
-périmètre doit être vérifié avant toute réorganisation destructive.
