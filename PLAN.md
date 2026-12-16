@@ -75,7 +75,7 @@ pas de test ou de démonstration complète reste « en cours ».
 - [~] **T038** Instructions détaillées de build APK documentées; build non exécuté car Android SDK absent.
 - [x] **T039** Rapport de 15 pages créé en HTML imprimable et exporté en PDF.
 - [~] **T040** Vidéo WebM de 24,7 s enregistrée et script conservé dans les artefacts de session; plus courte que les 3–5 min initialement prévues.
-- [x] **T041** Support HTML/PDF de 13 diapositives créé; répartition renseignée (Youssef Naib 55 %, Oussama Lamzily 15 %, Abdellah Berakkouch 15 %, Zaidan Abdelhalim 15 %).
+- [x] **T041** Support HTML/PDF de 13 diapositives créé; répartition des tâches renseignée pour Youssef Naib, Oussama Lamzily, Abdellah Berakkouch et Zaidan Abdelhalim.
 
 ## Phase 9 — Expérience utilisateur
 
