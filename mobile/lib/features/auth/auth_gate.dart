@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/auth_api.dart';
 import '../../data/carbon_api.dart';
 import '../../data/offline_carbon_repository.dart';
+import '../admin/admin_page.dart';
 import '../dashboard/carbon_home_page.dart';
 import 'auth_page.dart';
 
@@ -56,6 +58,9 @@ class _AuthGateState extends State<AuthGate> {
         _isLoading = false;
         _error = null;
       });
+      if (token != null) {
+        _syncRouteForRole();
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -76,6 +81,20 @@ class _AuthGateState extends State<AuthGate> {
       _token = token;
       _error = null;
     });
+    _syncRouteForRole();
+  }
+
+  void _syncRouteForRole() {
+    if (!mounted) return;
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final isAdmin = _carbonApi?.canAdmin == true;
+    final currentPath = GoRouterState.of(context).uri.path;
+    if (isAdmin && currentPath != '/admin') {
+      router.goNamed('admin');
+    } else if (!isAdmin && currentPath == '/admin') {
+      router.goNamed('app', queryParameters: {'tab': 'dashboard'});
+    }
   }
 
   Future<void> _signedOut() async {
@@ -132,9 +151,14 @@ class _AuthGateState extends State<AuthGate> {
         onAuthenticated: _signedIn,
       );
     }
+    if (_carbonApi?.canAdmin == true) {
+      return AdminShellPage(
+        repository: _carbonApi!,
+        onLogout: _signedOut,
+      );
+    }
     return CarbonHomePage(
       repository: _offlineRepository!,
-      adminRepository: _carbonApi,
       onLogout: _signedOut,
     );
   }

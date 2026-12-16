@@ -10,7 +10,6 @@ import '../../models/carbon_activity.dart';
 import '../../models/carbon_activity_page.dart';
 import '../../models/carbon_challenge.dart';
 import '../../models/carbon_dashboard_summary.dart';
-import '../admin/admin_page.dart';
 
 class CarbonHomePage extends StatelessWidget {
   const CarbonHomePage({
@@ -105,11 +104,10 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
   final _activitySearchController = TextEditingController();
 
   int get _selectedTab {
-    const tabs = ['dashboard', 'activities', 'challenges', 'admin'];
+    const tabs = ['dashboard', 'activities', 'challenges'];
     final requestedTab = GoRouterState.of(context).uri.queryParameters['tab'];
     final index = tabs.indexOf(requestedTab ?? 'dashboard');
-    final visibleTabCount = widget.adminRepository?.canAdmin == true ? 4 : 3;
-    return index >= 0 && index < visibleTabCount ? index : 0;
+    return index >= 0 && index < tabs.length ? index : 0;
   }
 
   ActivityListFilters get _activityFilters =>
@@ -467,12 +465,6 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
         selectedIcon: Icon(Icons.emoji_events_rounded),
         label: 'Défis',
       ),
-      if (widget.adminRepository?.canAdmin == true)
-        const NavigationDestination(
-          icon: Icon(Icons.admin_panel_settings_outlined),
-          selectedIcon: Icon(Icons.admin_panel_settings_rounded),
-          label: 'Admin',
-        ),
     ];
     final syncStatus = _offlineStatus;
     final showSyncStatus =
@@ -591,9 +583,7 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
                       ? _dashboardContent()
                       : _selectedTab == 1
                       ? _activitiesContent()
-                      : _selectedTab == 2
-                      ? _challengesContent()
-                      : AdminPage(repository: widget.adminRepository!),
+                      : _challengesContent(),
                 ),
               ),
             ),
@@ -616,7 +606,7 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
   }
 
   void _goToTab(int index) {
-    const tabs = ['dashboard', 'activities', 'challenges', 'admin'];
+    const tabs = ['dashboard', 'activities', 'challenges'];
     if (index < 0 || index >= tabs.length) return;
     context.goNamed('app', queryParameters: {'tab': tabs[index]});
   }

@@ -560,11 +560,11 @@
 
     <h3>Parcours et composants clés</h3>
     <ul>
-      <li><strong>Routage protégé :</strong> <code>GoRouter</code> orchestre les onglets (<code>/</code>, <code>?tab=activities</code>, <code>challenges</code>, <code>admin</code>) derrière <code>AuthGate</code> qui vérifie la session JWT.</li>
+      <li><strong>Routage protégé &amp; séparation des espaces :</strong> depuis la même page de connexion (<code>AuthPage</code>), <code>AuthGate</code> et <code>GoRouter</code> redirigent selon le rôle : <code>/app</code> pour l’utilisateur standard (<code>USER</code>) et <code>/admin</code> pour l’administrateur (<code>ADMIN</code>).</li>
       <li><strong>Gestion d’état réactive :</strong> <code>ChangeNotifierProvider&lt;ActivityListFilters&gt;</code> pilote la recherche textuelle, le filtre par catégorie, la réinitialisation rapide et la pagination (précédent/suivant) avec <code>context.watch</code> / <code>context.read</code>.</li>
       <li><strong>Visualisation &amp; conseil personnalisé :</strong> carte de synthèse mensuelle, conseil éco-responsable dynamique ciblant le poste le plus émetteur, graphique sur 7 jours et barres de répartition par catégorie.</li>
       <li><strong>Actions sécurisées :</strong> formulaires validés côté client, affichage explicite des erreurs API et boîte de dialogue de confirmation avant toute suppression.</li>
-      <li><strong>Onglet Admin conditionnel :</strong> visible uniquement lorsque les claims JWT portent le rôle <code>ADMIN</code>.</li>
+      <li><strong>Console Admin dédiée (thème sombre) :</strong> l’administrateur est redirigé vers un espace sombre dédié (<code>AdminShellPage</code>) regroupant uniquement la gestion des catégories, facteurs, défis et comptes, sans accès aux écrans utilisateur.</li>
     </ul>
     <div class="footer"><span>Green Bank Carbon · Interface Flutter</span><span>Page 10 / 15</span></div>
   </article>

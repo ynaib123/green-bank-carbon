@@ -6,6 +6,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'data/auth_api.dart';
 import 'data/carbon_api.dart';
+import 'features/admin/admin_page.dart';
 import 'features/auth/auth_gate.dart';
 import 'features/dashboard/carbon_home_page.dart';
 
@@ -48,6 +49,11 @@ class _GreenBankAppState extends State<GreenBankApp> {
     initialLocation: '/app?tab=dashboard',
     routes: [
       GoRoute(name: 'app', path: '/app', builder: (context, state) => _home()),
+      GoRoute(
+        name: 'admin',
+        path: '/admin',
+        builder: (context, state) => _home(),
+      ),
     ],
   );
 
@@ -59,8 +65,8 @@ class _GreenBankAppState extends State<GreenBankApp> {
 
   @override
   Widget build(BuildContext context) {
-    const green = Color(0xFF176B4D);
-    const canvas = Color(0xFFF5F7F3);
+    const green = Color(0xFF0F6B4E);
+    const canvas = Color(0xFFF4F7F5);
     return MaterialApp.router(
       title: 'Green Bank Carbon',
       routerConfig: _router,
@@ -128,10 +134,10 @@ class _GreenBankAppState extends State<GreenBankApp> {
   Widget _home() {
     final tokenStore = widget.tokenStore ?? SecureTokenStore();
     if (widget.repository != null) {
-      return CarbonHomePage(
-        repository: widget.repository!,
-        adminRepository: widget.adminRepository,
-      );
+      if (widget.adminRepository?.canAdmin == true) {
+        return AdminShellPage(repository: widget.adminRepository!);
+      }
+      return CarbonHomePage(repository: widget.repository!);
     }
     return AuthGate(
       baseUrl: GreenBankApp._apiBaseUrl,

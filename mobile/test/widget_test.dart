@@ -336,9 +336,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Admin'), findsOneWidget);
-    await tester.tap(find.text('Admin'));
-    await tester.pumpAndSettle();
+    expect(find.text('Green Bank · Admin'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Tableau'), findsNothing);
+    expect(find.text('Activités'), findsNothing);
+    expect(
+      Theme.of(tester.element(find.text('Administration'))).brightness,
+      Brightness.dark,
+    );
 
     expect(find.text('Administration'), findsOneWidget);
     expect(find.text('Catégories'), findsOneWidget);

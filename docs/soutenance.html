@@ -454,8 +454,8 @@
       <h2>Navigation, gestion d’état et visualisation</h2>
       <div class="grid-3">
         <div class="card top-brand">
-          <h3>GoRouter &amp; Provider</h3>
-          <p>Routage déclaratif protégé par <code>AuthGate</code> et filtres réactifs via <code>ChangeNotifierProvider</code>.</p>
+          <h3>GoRouter &amp; Double redirection</h3>
+          <p>Même page de connexion (<code>AuthPage</code>), puis redirection <code>GoRouter</code> vers <code>/app</code> (<code>USER</code>) ou <code>/admin</code> (<code>ADMIN</code>).</p>
         </div>
         <div class="card top-brand">
           <h3>Tableau de bord</h3>
@@ -466,7 +466,7 @@
           <p>Carte de filtres (recherche, catégorie, bouton <em>Réinitialiser</em>), pagination et confirmation avant suppression.</p>
         </div>
       </div>
-      <div class="callout">Architecture claire dans <code>mobile/lib/</code> : <code>features/</code>, <code>models/</code>, <code>data/</code>, responsive sur Chrome et Android.</div>
+      <div class="callout">L’espace <strong>Admin</strong> dispose d’un <strong>thème sombre</strong> dédié (<code>AdminShellPage</code>) isolé des écrans utilisateur.</div>
       <div class="footer-bar"><span>02 · Architecture et choix techniques</span><span>Slide 8 / 13</span></div>
     </section>
 
