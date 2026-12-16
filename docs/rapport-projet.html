@@ -670,7 +670,7 @@
       <li><strong>Variables d’environnement :</strong> copier <code>.env.example</code> vers <code>.env</code> et définir <code>DATABASE_USERNAME</code>, <code>APP_JWT_SECRET</code> (≥ 32 octets) et les identifiants admin (<code>APP_ADMIN_EMAIL</code>, <code>APP_ADMIN_PASSWORD</code>).</li>
       <li><strong>Secret base de données :</strong> créer <code>secrets/database_password.txt</code> (ignoré par Git).</li>
       <li><strong>Démarrer PostgreSQL et l’API :</strong><br>
-        <code>docker compose --env-file .env -f infra/docker-compose.yml up --build</code></li>
+        <code>docker compose up --build</code></li>
       <li><strong>Lancer l’application Flutter :</strong><br>
         <code>cd mobile &amp;&amp; flutter pub get &amp;&amp; flutter run -d chrome</code></li>
     </ol>

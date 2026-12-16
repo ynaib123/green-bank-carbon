@@ -9,7 +9,7 @@ un tableau de bord et des défis.
 
 - `backend/` : API Java/Spring Boot, migrations Flyway et tests.
 - `mobile/` : application Flutter, utilisable sur Android et dans Chrome.
-- `infra/` : Docker Compose pour PostgreSQL et l’API.
+- `docker-compose.yml` : Docker Compose pour PostgreSQL et l’API.
 - `PLAN.md` : état détaillé des étapes terminées, en cours et à faire.
 - `postman/` : collection des appels API de démonstration.
 - `docs/` : rapports et supports du projet.
@@ -23,7 +23,7 @@ un tableau de bord et des défis.
 3. Démarrer PostgreSQL et l’API :
 
    ```sh
-   docker compose --env-file .env -f infra/docker-compose.yml up --build
+   docker compose up --build
    ```
 
 4. API : `http://localhost:8081`; santé : `http://localhost:8081/actuator/health`.
@@ -56,7 +56,7 @@ défaut.
 Arrêt des conteneurs :
 
 ```sh
-docker compose --env-file .env -f infra/docker-compose.yml down
+docker compose down
 ```
 
 ## Lancer le mobile

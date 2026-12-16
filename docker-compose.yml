@@ -19,9 +19,9 @@ services:
 
   backend:
     build:
-      context: ../backend
+      context: ./backend
     env_file:
-      - ../.env
+      - ./.env
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,7 +36,7 @@ services:
 
 secrets:
   database_password:
-    file: ../secrets/database_password.txt
+    file: ./secrets/database_password.txt
 
 volumes:
   pgdata:

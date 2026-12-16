@@ -97,7 +97,7 @@ pas de test ou de démonstration complète reste « en cours ».
 
 ```text
 backend/                      API Spring Boot, migrations, tests, Dockerfile
-infra/                        Docker Compose et services locaux
+docker-compose.yml            Orchestration PostgreSQL et API Spring Boot
 mobile/                       Application Flutter et tests
 docs/                         Rapport et documentation de projet à produire
 postman/                      Collection API
