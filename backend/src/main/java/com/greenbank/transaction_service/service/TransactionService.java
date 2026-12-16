@@ -10,10 +10,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +42,23 @@ public class TransactionService {
     }
 
     public TransactionResponse create(TransactionCreateRequest req, Long userId) {
+        String clientRequestId = req.clientRequestId() == null
+                ? null
+                : req.clientRequestId().trim();
+        if (clientRequestId != null) {
+            Optional<Transaction> existing =
+                    repo.findByUserIdAndClientRequestId(userId, clientRequestId);
+            if (existing.isPresent()) {
+                Transaction transaction = existing.get();
+                if (!sameRequest(transaction, req)) {
+                    throw new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "L’identifiant client est déjà associé à une autre activité.");
+                }
+                return toResponse(transaction);
+            }
+        }
+
         requireActiveCategory(req.merchantCategory());
         Transaction tx = Transaction.builder()
                 .userId(userId)
@@ -47,6 +67,7 @@ public class TransactionService {
                 .channel(req.channel().trim().toUpperCase())
                 .amount(req.amount())
                 .currency(req.currency().trim().toUpperCase())
+                .clientRequestId(clientRequestId)
                 .createdAt(Instant.now())
                 .build();
         tx.setCarbonKgCo2e(computeCarbon(tx));
@@ -60,9 +81,13 @@ public class TransactionService {
         return toResponse(transaction);
     }
 
-    public Page<TransactionResponse> listByUser(Long userId, String category, Pageable pageable) {
-        return repo.findByUserIdAndMerchantCategoryContainingIgnoreCase(
-                        userId, category == null ? "" : category.trim(), pageable)
+    public Page<TransactionResponse> listByUser(
+            Long userId, String category, String search, Pageable pageable) {
+        return repo.searchByUserAndFilters(
+                        userId,
+                        category == null ? "" : category.trim(),
+                        search == null ? "" : search.trim(),
+                        pageable)
                 .map(this::toResponse);
     }
 
@@ -93,6 +118,14 @@ public class TransactionService {
                 transaction.getMerchantCategory(),
                 transaction.getCountryCode(),
                 transaction.getCreatedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate());
+    }
+
+    private boolean sameRequest(Transaction transaction, TransactionCreateRequest request) {
+        return transaction.getMerchantCategory().equalsIgnoreCase(request.merchantCategory().trim())
+                && transaction.getCountryCode().equalsIgnoreCase(request.countryCode().trim())
+                && transaction.getChannel().equalsIgnoreCase(request.channel().trim())
+                && transaction.getAmount().compareTo(request.amount()) == 0
+                && transaction.getCurrency().equalsIgnoreCase(request.currency().trim());
     }
 
     private void requireActiveCategory(String categoryCode) {

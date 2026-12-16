@@ -22,7 +22,7 @@ public class Transaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", insertable = false, updatable = false,
-            foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+            nullable = false)
     private AppUser user;
 
     @NotBlank @Size(max = 60)
@@ -31,8 +31,7 @@ public class Transaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "merchant_category", referencedColumnName = "code",
-            insertable = false, updatable = false,
-            foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+            insertable = false, updatable = false, nullable = false)
     private ActivityCategory category;
 
     @NotBlank @Size(max = 2)
@@ -47,6 +46,10 @@ public class Transaction {
 
     @Column(name = "carbon_kg_co2e", precision = 14, scale = 4)
     private BigDecimal carbonKgCo2e;
+
+    @Size(max = 80)
+    @Column(name = "client_request_id", length = 80)
+    private String clientRequestId;
 
     @NotBlank @Size(max = 3)
     private String currency;

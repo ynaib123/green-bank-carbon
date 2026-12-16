@@ -43,7 +43,8 @@ class TransactionServiceTest {
                 " ma ",
                 " card ",
                 new BigDecimal("120.50"),
-                " mad "
+                " mad ",
+                null
         );
 
         // carbon factor expected to be called with amount + merchantCategory (normalized in entity)
@@ -86,6 +87,70 @@ class TransactionServiceTest {
         // verify carbon called with normalized merchantCategory
         verify(carbon).computeKg(
                 eq(new BigDecimal("120.50")), eq("GROCERIES"), eq("MA"), any());
+    }
+
+    @Test
+    void create_withRepeatedClientRequestId_returnsPreviouslyCreatedActivity() {
+        Transaction existing = Transaction.builder()
+                .id(41L)
+                .userId(1L)
+                .merchantCategory("GROCERIES")
+                .countryCode("MA")
+                .channel("MOBILE")
+                .amount(new BigDecimal("120.50"))
+                .currency("MAD")
+                .clientRequestId("offline-req-41")
+                .carbonKgCo2e(new BigDecimal("0.241"))
+                .createdAt(Instant.parse("2026-12-15T12:00:00Z"))
+                .build();
+        when(repo.findByUserIdAndClientRequestId(1L, "offline-req-41"))
+                .thenReturn(Optional.of(existing));
+
+        TransactionResponse response = service.create(
+                new TransactionCreateRequest(
+                        "groceries",
+                        "ma",
+                        "mobile",
+                        new BigDecimal("120.50"),
+                        "mad",
+                        "offline-req-41"),
+                1L);
+
+        assertThat(response.id()).isEqualTo(41L);
+        verify(repo, never()).save(any(Transaction.class));
+        verifyNoInteractions(carbon, categories);
+    }
+
+    @Test
+    void create_withReusedClientRequestIdAndDifferentPayload_returnsConflict() {
+        Transaction existing = Transaction.builder()
+                .id(41L)
+                .userId(1L)
+                .merchantCategory("GROCERIES")
+                .countryCode("MA")
+                .channel("MOBILE")
+                .amount(new BigDecimal("120.50"))
+                .currency("MAD")
+                .clientRequestId("offline-req-41")
+                .carbonKgCo2e(new BigDecimal("0.241"))
+                .createdAt(Instant.parse("2026-12-15T12:00:00Z"))
+                .build();
+        when(repo.findByUserIdAndClientRequestId(1L, "offline-req-41"))
+                .thenReturn(Optional.of(existing));
+
+        assertThatThrownBy(() -> service.create(
+                new TransactionCreateRequest(
+                        "groceries",
+                        "ma",
+                        "mobile",
+                        new BigDecimal("140.00"),
+                        "mad",
+                        "offline-req-41"),
+                1L))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("autre activité");
+
+        verify(repo, never()).save(any(Transaction.class));
     }
 
     @Test
@@ -146,18 +211,19 @@ void get_shouldThrowNoSuchElementException_whenNotFound() {
                 .createdAt(Instant.now())
                 .build();
 
-        when(repo.findByUserIdAndMerchantCategoryContainingIgnoreCase(
-                eq(1L), eq(""), any(PageRequest.class)))
+        when(repo.searchByUserAndFilters(
+                eq(1L), eq(""), eq(""), any(PageRequest.class)))
                 .thenReturn(new PageImpl<>(List.of(t1, t2)));
 
-        Page<TransactionResponse> list = service.listByUser(1L, "", PageRequest.of(0, 20));
+        Page<TransactionResponse> list = service.listByUser(
+                1L, "", "", PageRequest.of(0, 20));
 
         assertThat(list.getContent()).hasSize(2);
         assertThat(list.getContent().get(0).id()).isEqualTo(1L);
         assertThat(list.getContent().get(1).id()).isEqualTo(2L);
 
-        verify(repo).findByUserIdAndMerchantCategoryContainingIgnoreCase(
-                1L, "", PageRequest.of(0, 20));
+        verify(repo).searchByUserAndFilters(
+                1L, "", "", PageRequest.of(0, 20));
     }
 
     @Test

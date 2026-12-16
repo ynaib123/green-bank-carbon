@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
 
 abstract interface class TokenStore {
   Future<String?> read();
@@ -60,14 +61,15 @@ class ApiAuthRepository implements AuthRepository {
     String email,
     String password,
   ) async {
-    final client = HttpClient();
+    final client = http.Client();
     try {
       final uri = Uri.parse('$baseUrl/api/auth/$endpoint');
-      final request = await client.postUrl(uri);
-      request.headers.contentType = ContentType.json;
-      request.write(jsonEncode({'email': email.trim(), 'password': password}));
-      final response = await request.close();
-      final body = await response.transform(utf8.decoder).join();
+      final response = await client.post(
+        uri,
+        headers: {HttpHeaders.contentTypeHeader: 'application/json'},
+        body: jsonEncode({'email': email.trim(), 'password': password}),
+      );
+      final body = response.body;
       if (response.statusCode < 200 || response.statusCode >= 300) {
         var message = 'Authentification impossible (${response.statusCode}).';
         try {
@@ -88,7 +90,7 @@ class ApiAuthRepository implements AuthRepository {
       }
       await tokenStore.write(token);
     } finally {
-      client.close(force: true);
+      client.close();
     }
   }
 }
