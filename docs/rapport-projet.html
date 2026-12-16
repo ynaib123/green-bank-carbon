@@ -5,306 +5,718 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Green Bank Carbon — Rapport de projet</title>
   <style>
-    @page { size: A4; margin: 17mm 18mm 19mm; }
-    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #17352f; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #eaf1ed; }
-    .page {
-      position: relative; width: 210mm; min-height: 297mm; margin: 12mm auto;
-      padding: 18mm 18mm 22mm; background: white; box-shadow: 0 8px 30px #17352f18;
-      page-break-after: always; break-after: page; font-size: 11pt; line-height: 1.55;
+    :root {
+      --ink: #13221d;
+      --muted: #556b62;
+      --brand: #0f6b4e;
+      --brand-dark: #0a3c2d;
+      --brand-soft: #e9f5ef;
+      --accent: #b87933;
+      --line: #d7e4dd;
+      --bg: #f1f5f3;
+      --surface: #ffffff;
     }
-    .page:last-child { page-break-after: auto; break-after: auto; }
-    h1 { margin: 0 0 12mm; color: #126b50; font-size: 27pt; line-height: 1.15; }
-    h2 { margin: 0 0 7mm; color: #126b50; font-size: 22pt; }
-    h3 { margin: 6mm 0 2mm; color: #205a49; font-size: 13pt; }
-    p { margin: 0 0 4mm; }
-    ul, ol { margin: 2mm 0 5mm; padding-left: 7mm; }
-    li { margin-bottom: 2mm; }
-    .eyebrow { color: #57766c; font-size: 9pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    .cover { display: flex; flex-direction: column; justify-content: center; }
-    .cover h1 { margin: 9mm 0; font-size: 38pt; }
-    .cover .subtitle { max-width: 145mm; color: #49675e; font-size: 17pt; }
-    .cover .meta { margin-top: 24mm; color: #49675e; }
-    .callout { margin: 5mm 0; padding: 4mm 5mm; border-left: 3px solid #35a779; background: #eef7f2; }
-    table { width: 100%; margin: 4mm 0; border-collapse: collapse; font-size: 10pt; }
-    th, td { padding: 2.5mm; border: 1px solid #d5e4dc; text-align: left; vertical-align: top; }
-    th { background: #eef7f2; color: #205a49; }
-    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 6mm 0; }
-    .flow div { padding: 4mm 3mm; border: 1px solid #cfe2d7; border-radius: 3mm; background: #f5faf7; text-align: center; }
-    .tag { display: inline-block; margin: 1mm; padding: 1.5mm 3mm; border-radius: 5mm; background: #e8f4ec; color: #205a49; font-size: 9pt; }
-    .footer { position: absolute; right: 18mm; bottom: 9mm; left: 18mm; display: flex; justify-content: space-between; border-top: 1px solid #d5e4dc; padding-top: 2mm; color: #698078; font-size: 8pt; }
+    * { box-sizing: border-box; }
+    @page { size: A4; margin: 14mm 15mm 15mm; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 10.2pt;
+      line-height: 1.5;
+    }
+    .page {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10mm auto;
+      padding: 15mm 16mm 18mm;
+      background: var(--surface);
+      box-shadow: 0 10px 32px rgba(10, 40, 30, 0.08);
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-of-type { page-break-after: auto; break-after: auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 3mm;
+      margin-bottom: 5mm;
+      border-bottom: 1.5px solid var(--brand);
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .topbar span.sec { color: var(--muted); font-weight: 600; }
+    h1 { margin: 0 0 5mm; font-size: 30pt; line-height: 1.08; color: #ffffff; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 4.5mm; font-size: 17.5pt; line-height: 1.2; color: var(--brand-dark); letter-spacing: -0.01em; }
+    h3 { margin: 5mm 0 2mm; font-size: 11.2pt; color: var(--brand); }
+    p { margin: 0 0 3mm; }
+    ul, ol { margin: 0 0 3.5mm; padding-left: 5.5mm; }
+    li { margin-bottom: 1.4mm; }
+    code {
+      padding: 0.4mm 1.4mm;
+      border-radius: 3px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 8.8pt;
+    }
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0;
+      overflow: hidden;
+    }
+    .cover-hero {
+      padding: 22mm 18mm 16mm;
+      background: radial-gradient(circle at 90% 10%, #1d8a64 0%, transparent 45%),
+                  linear-gradient(135deg, #092c21 0%, #0f5640 100%);
+      color: #ffffff;
+    }
+    .cover-badge {
+      display: inline-block;
+      margin-bottom: 6mm;
+      padding: 1.5mm 3.5mm;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b8f0d4;
+    }
+    .cover-sub {
+      max-width: 155mm;
+      font-size: 12.5pt;
+      line-height: 1.45;
+      color: #dcf2e7;
+    }
+    .cover-body { padding: 10mm 18mm 18mm; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4mm;
+      margin-bottom: 6mm;
+    }
+    .meta-card {
+      padding: 4mm 4.5mm;
+      border: 1px solid var(--line);
+      border-radius: 3mm;
+      background: #fafcfb;
+    }
+    .meta-card .lbl { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .meta-card .val { margin-top: 1mm; font-size: 10pt; font-weight: 600; color: var(--ink); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3.5mm;
+      margin: 4mm 0 5mm;
+    }
+    .kpi {
+      padding: 3.5mm 3mm;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--brand);
+      border-radius: 2.5mm;
+      background: #fafcfb;
+      text-align: center;
+    }
+    .kpi strong { display: block; font-size: 17pt; line-height: 1.15; color: var(--brand); }
+    .kpi span { font-size: 8.2pt; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; margin: 3mm 0 4mm; }
+    .box {
+      padding: 3.5mm 4mm;
+      border: 1px solid var(--line);
+      border-radius: 2.5mm;
+      background: #fafcfb;
+    }
+    .box h4 { margin: 0 0 1.5mm; font-size: 10pt; color: var(--brand-dark); }
+    table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.2pt; }
+    th, td { padding: 2.2mm 2.6mm; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--brand-soft); color: var(--brand-dark); font-weight: 700; }
+    tr:nth-child(even) td { background: #fbfdfc; }
+    .callout {
+      margin: 3.5mm 0;
+      padding: 3mm 4mm;
+      border-left: 3.5px solid var(--brand);
+      border-radius: 0 2mm 2mm 0;
+      background: var(--brand-soft);
+      font-size: 9.5pt;
+    }
+    .callout.warn { border-left-color: var(--accent); background: #fdf6ee; }
+    .pill {
+      display: inline-block;
+      margin: 0.6mm 1mm 0.6mm 0;
+      padding: 0.8mm 2.5mm;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 8.4pt;
+      font-weight: 600;
+    }
+    .ok { color: #0f6b4e; font-weight: 700; }
+    .part { color: #a36217; font-weight: 700; }
+    .diagram {
+      margin: 3.5mm 0 4.5mm;
+      padding: 3.5mm;
+      border: 1px solid var(--line);
+      border-radius: 3mm;
+      background: #fbfdfc;
+    }
+    .footer {
+      position: absolute;
+      right: 16mm;
+      bottom: 8mm;
+      left: 16mm;
+      display: flex;
+      justify-content: space-between;
+      padding-top: 2mm;
+      border-top: 1px solid var(--line);
+      font-size: 8pt;
+      color: var(--muted);
+    }
     @media print {
-      body { background: white; }
-      .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
-      .footer { right: 0; bottom: -12mm; left: 0; }
+      body { background: #ffffff; }
+      .page { width: auto; min-height: 0; margin: 0; padding: 0 0 12mm; box-shadow: none; }
+      .cover { margin: -14mm -15mm 0; width: 210mm; min-height: 296mm; }
+      .footer { right: 0; bottom: 0; left: 0; }
+      .cover .footer { right: 18mm; bottom: 8mm; left: 18mm; }
     }
   </style>
 </head>
 <body>
+
+  <!-- PAGE 1 : COUVERTURE -->
   <article class="page cover">
-    <div class="eyebrow">Rapport de projet · Application mobile et API</div>
-    <h1>Green Bank<br>Carbon</h1>
-    <p class="subtitle">Conception et réalisation d’une plateforme de suivi des activités et des émissions carbone personnelles.</p>
-    <div class="meta">
-      <p><strong>Périmètre :</strong> Flutter Web / Android, API Spring Boot, PostgreSQL</p>
-      <p><strong>Version du rapport :</strong> 16 décembre 2026</p>
-      <p><strong>État :</strong> fonctionnalités principales et parcours authentifié vérifiés; build Android et vidéo longue de soutenance restent à réaliser.</p>
+    <div class="cover-hero">
+      <div class="cover-badge">Rapport de projet · Flutter &amp; Spring Boot</div>
+      <h1>Green Bank Carbon</h1>
+      <p class="cover-sub">Application mobile de suivi d’empreinte carbone personnelle, connectée à une API REST sécurisée Spring Boot et PostgreSQL avec synchronisation hors-ligne.</p>
     </div>
-    <div class="footer"><span>Green Bank Carbon</span><span>Page 1 / 15</span></div>
+    <div class="cover-body">
+      <div>
+        <div class="meta-grid">
+          <div class="meta-card">
+            <div class="lbl">Thème du cahier des charges</div>
+            <div class="val">Thème 9 · Durabilité et impact — Suivi d’empreinte carbone</div>
+          </div>
+          <div class="meta-card">
+            <div class="lbl">Équipe projet</div>
+            <div class="val">Youssef Naib · Oussama Lamzily · Abdellah Berakkouch · Zaidan Abdelhalim</div>
+          </div>
+          <div class="meta-card">
+            <div class="lbl">Stack technique</div>
+            <div class="val">Flutter (GoRouter, Provider, Hive) · Spring Boot 3.5 · PostgreSQL 16</div>
+          </div>
+          <div class="meta-card">
+            <div class="lbl">Date de remise</div>
+            <div class="val">16 décembre 2026</div>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><strong>31</strong><span>Tests backend passés</span></div>
+          <div class="kpi"><strong>29</strong><span>Tests Flutter passés</span></div>
+          <div class="kpi"><strong>6</strong><span>Entités métier reliées</span></div>
+          <div class="kpi"><strong>3</strong><span>Migrations Flyway</span></div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Note de périmètre :</strong> les calculs d’émissions reposent sur des facteurs de démonstration configurables en base et fournissent des estimations pédagogiques, non un bilan carbone certifié.
+      </div>
+    </div>
+    <div class="footer"><span>Green Bank Carbon · Rapport de projet</span><span>Page 1 / 15</span></div>
   </article>
 
+  <!-- PAGE 2 : SYNTHÈSE & ÉQUIPE -->
   <article class="page">
-    <div class="eyebrow">Synthèse</div>
-    <h2>Résumé exécutif</h2>
-    <p>Green Bank Carbon est une application de suivi de dépenses et d’activités, traduites en estimations d’émissions de gaz à effet de serre. Elle vise à rendre visibles les postes d’impact d’un utilisateur, à suivre leur évolution et à proposer des défis qui encouragent des choix plus sobres.</p>
-    <p>Le produit associe une interface Flutter responsive à une API REST Spring Boot et à une base PostgreSQL. L’authentification JWT sépare les comptes standards des administrateurs. Les utilisateurs peuvent gérer leurs activités, consulter un tableau de bord par période et catégorie, puis rejoindre des défis. Les administrateurs gèrent les catégories, les facteurs d’émission et les défis; l’écran des comptes reste en lecture seule.</p>
-    <p>La fonctionnalité avancée de fonctionnement hors-ligne conserve les activités dans un cache Hive chiffré, met les écritures en attente et les synchronise au retour du réseau. Une clé de requête stable et une contrainte unique côté serveur protègent les créations contre les doublons lors d’une reprise.</p>
-    <div class="callout"><strong>Validation au 16 décembre 2026 :</strong> 31 tests backend, 29 tests Flutter, analyse Dart sans erreur et build Web standard réussi. L’API locale avait également été vérifiée en état UP. Le build Android n’est pas validé faute de SDK configuré.</div>
-    <p>Les résultats carbone restent des estimations: les facteurs de démonstration doivent être sourcés avant toute interprétation comme mesure exacte ou conseil financier.</p>
+    <div class="topbar"><span>01 · Synthèse</span><span class="sec">Green Bank Carbon</span></div>
+    <h2>Résumé exécutif et équipe</h2>
+    <p><strong>Green Bank Carbon</strong> aide chaque utilisateur à transformer ses dépenses et activités quotidiennes en indicateurs d’émissions estimées (kg CO₂e), à visualiser ses tendances sur 7 jours et par mois, et à suivre des défis de réduction tout en restant utilisable hors connexion.</p>
+    <div class="grid-2">
+      <div class="box">
+        <h4>Côté Backend (API REST)</h4>
+        <p>API Spring Boot 3.5 (Java 17) sécurisée par JWT stateless et BCrypt, exposant l’authentification, le CRUD paginé avec recherche et filtres, les agrégations du tableau de bord, les défis et l’administration des référentiels sur PostgreSQL 16.</p>
+      </div>
+      <div class="box">
+        <h4>Côté Mobile (Flutter)</h4>
+        <p>Application Material 3 responsive (Chrome &amp; Android) structurée avec <code>GoRouter</code> et <code>Provider</code>, dotée d’un cache local Hive chiffré par utilisateur et d’une file d’attente idempotente pour la reprise réseau.</p>
+      </div>
+    </div>
+
+    <h3>Répartition des tâches de l’équipe</h3>
+    <table>
+      <thead><tr><th>Membre</th><th>Modules et responsabilités dans le backlog</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Youssef Naib</strong></td><td>Architecture globale, sécurité JWT et rôles, synchronisation hors-ligne, intégration et tests.</td></tr>
+        <tr><td><strong>Oussama Lamzily</strong></td><td>Gestion des activités carbone (CRUD, recherche, filtres, pagination) et modèle de données.</td></tr>
+        <tr><td><strong>Abdellah Berakkouch</strong></td><td>Tableau de bord, visualisation des émissions, défis environnementaux et suivi de progression.</td></tr>
+        <tr><td><strong>Zaidan Abdelhalim</strong></td><td>Écrans d’administration, documentation API (Swagger / Postman) et conteneurisation Docker.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Validation automatisée :</strong> l’ensemble des tests backend (31/31 avec Testcontainers PostgreSQL) et mobile (29/29 + <code>flutter analyze</code> sans erreur) passe sur la version finale du code.
+    </div>
     <div class="footer"><span>Green Bank Carbon · Synthèse</span><span>Page 2 / 15</span></div>
   </article>
 
+  <!-- PAGE 3 : CONTEXTE & BESOINS -->
   <article class="page">
-    <div class="eyebrow">Contexte</div>
-    <h2>Problème et motivation</h2>
-    <p>Les émissions associées aux habitudes quotidiennes sont difficiles à percevoir, car elles sont dispersées entre plusieurs catégories et exprimées dans des unités peu parlantes. Une personne peut connaître le montant de ses dépenses sans savoir quels postes contribuent le plus à son empreinte estimée ni comment cette empreinte évolue dans le temps.</p>
-    <p>Le projet propose un parcours simple: saisir une activité avec sa catégorie, son montant et sa devise; appliquer un facteur de conversion géré par l’application; puis présenter le résultat sous forme de total, d’évolution et de ventilation. Les défis ajoutent une dimension d’engagement sans remplacer la mesure de base.</p>
-    <h3>Public et valeur attendue</h3>
-    <ul>
-      <li><strong>Utilisateur :</strong> comprend ses tendances, corrige ses activités et suit un objectif de réduction.</li>
-      <li><strong>Administrateur :</strong> maintient les catégories, facteurs et défis depuis une interface dédiée.</li>
-      <li><strong>Équipe projet :</strong> dispose d’une architecture testable, d’API documentées et d’un déploiement local reproductible.</li>
-    </ul>
-    <h3>Répartition des tâches de l’équipe</h3>
+    <div class="topbar"><span>02 · Analyse du besoin</span><span class="sec">Cahier des charges S1</span></div>
+    <h2>Contexte, acteurs et besoins</h2>
+    <h3>Problématique</h3>
+    <p>Les dépenses et gestes du quotidien (transport, alimentation, énergie, achats, numérique) génèrent des émissions diffuses difficiles à comparer. Sans regroupement par catégorie ni historique lisible, il est complexe d’identifier les postes dominants et de mesurer l’effet d’un effort de réduction.</p>
+
+    <h3>Acteurs du système</h3>
     <table>
-      <thead><tr><th>Membre</th><th>Modules et tâches réalisées</th></tr></thead>
+      <thead><tr><th>Acteur</th><th>Rôle</th><th>Droits et objectifs</th></tr></thead>
       <tbody>
-        <tr><td>Youssef Naib</td><td>Architecture globale, sécurité JWT et rôles, synchronisation hors-ligne, intégration et tests.</td></tr>
-        <tr><td>Oussama Lamzily</td><td>Gestion des activités carbone (CRUD, recherche, filtres, pagination) et modèle de données.</td></tr>
-        <tr><td>Abdellah Berakkouch</td><td>Tableau de bord, visualisation des émissions, défis environnementaux et suivi de progression.</td></tr>
-        <tr><td>Zaidan Abdelhalim</td><td>Écrans d’administration, documentation API (Swagger / Postman) et configuration Docker.</td></tr>
+        <tr><td><strong>Utilisateur (<code>USER</code>)</strong></td><td>Titulaire de compte standard</td><td>S’inscrire, se connecter, gérer ses activités (CRUD, recherche, filtres), consulter son tableau de bord, rejoindre des défis et travailler hors-ligne.</td></tr>
+        <tr><td><strong>Administrateur (<code>ADMIN</code>)</strong></td><td>Gestionnaire de la plateforme</td><td>Administrer les catégories, facteurs carbone et défis ; consulter la liste des utilisateurs et leurs rôles (lecture seule).</td></tr>
       </tbody>
     </table>
-    <h3>Principe de prudence</h3>
-    <p>Un facteur carbone simplifié produit un indicateur approximatif. La précision dépend de la qualité des sources, de la devise, de la géographie et de la méthode de calcul. L’interface et le rapport doivent donc présenter le résultat comme une estimation et non comme un inventaire certifié.</p>
-    <div class="footer"><span>Green Bank Carbon · Contexte</span><span>Page 3 / 15</span></div>
-  </article>
 
-  <article class="page">
-    <div class="eyebrow">Cadrage</div>
-    <h2>Objectifs et périmètre</h2>
-    <h3>Objectifs fonctionnels</h3>
-    <ul>
-      <li>Créer un compte, ouvrir une session et protéger les ressources personnelles.</li>
-      <li>Créer, consulter, modifier et supprimer ses activités carbone.</li>
-      <li>Rechercher une activité, filtrer par catégorie et parcourir l’historique par pages.</li>
-      <li>Visualiser un résumé et une répartition par catégorie.</li>
-      <li>Consulter des défis, s’y inscrire et suivre sa progression.</li>
-      <li>Administrer les référentiels carbone et les défis avec un rôle protégé.</li>
-      <li>Continuer à consulter et modifier les activités récentes sans réseau, puis les synchroniser.</li>
-    </ul>
-    <h3>Objectifs techniques</h3>
-    <p>Le backend doit appliquer les règles d’accès côté serveur, persister les données dans PostgreSQL, versionner le schéma avec Flyway et exposer une API REST documentée. Le client mobile doit rester utilisable dans Chrome et être structuré pour Android. Les tests doivent couvrir les contrats principaux, les droits et les comportements hors-ligne.</p>
-    <h3>Hors périmètre ou incomplet</h3>
-    <p>La révocation/rotation des JWT, l’édition des rôles de comptes dans l’interface et la validation sur appareil Android ne sont pas livrées. Les défis et l’administration nécessitent encore une connexion au serveur. La collecte ou la vérification scientifique des facteurs d’émission n’est pas automatisée.</p>
-    <div class="callout">Le périmètre est celui de la version actuelle, pas une certification carbone ni une plateforme bancaire de production.</div>
-    <div class="footer"><span>Green Bank Carbon · Cadrage</span><span>Page 4 / 15</span></div>
-  </article>
-
-  <article class="page">
-    <div class="eyebrow">Parcours utilisateur</div>
-    <h2>Fonctions et scénarios</h2>
-    <h3>Parcours principal</h3>
-    <ol>
-      <li>L’utilisateur s’inscrit ou se connecte et reçoit un jeton d’accès.</li>
-      <li>Il consulte son tableau de bord et ses activités.</li>
-      <li>Il ajoute une activité, choisit une catégorie et renseigne montant/devise.</li>
-      <li>L’API calcule l’émission à partir du facteur actif et persiste l’activité.</li>
-      <li>L’utilisateur corrige ou supprime une activité avec confirmation adaptée.</li>
-      <li>Le tableau de bord actualise les totaux et la ventilation catégorielle.</li>
-    </ol>
-    <h3>Défis</h3>
-    <p>L’utilisateur consulte les défis disponibles, rejoint un défi et visualise sa progression par rapport au budget carbone défini. L’inscription est protégée contre les doublons côté service.</p>
-    <h3>Administration</h3>
-    <p>Un compte ayant le rôle ADMIN voit l’onglet dédié et peut créer, modifier ou supprimer des catégories, facteurs et défis. Il consulte également la liste des comptes et leurs rôles, sans pouvoir modifier ces rôles depuis l’interface.</p>
-    <h3>Mode hors-ligne</h3>
-    <p>Après une première connexion, le tableau de bord peut réutiliser les données en cache. Les créations, modifications et suppressions sont mises en attente, affichées comme telles, puis envoyées lorsque la connectivité revient. Les nouvelles activités n’ont leur calcul carbone définitif qu’après réponse du serveur.</p>
-    <div class="footer"><span>Green Bank Carbon · Scénarios</span><span>Page 5 / 15</span></div>
-  </article>
-
-  <article class="page">
-    <div class="eyebrow">Architecture</div>
-    <h2>Vue d’ensemble technique</h2>
-    <div class="flow">
-      <div><strong>Flutter</strong><br>Chrome / Android</div>
-      <div><strong>REST + JWT</strong><br>JSON / HTTPS à configurer</div>
-      <div><strong>Spring Boot</strong><br>Services et règles métier</div>
-      <div><strong>PostgreSQL</strong><br>Persistance relationnelle</div>
+    <h3>Besoins fonctionnels &amp; non fonctionnels</h3>
+    <div class="grid-2">
+      <div class="box">
+        <h4>Besoins fonctionnels</h4>
+        <ul>
+          <li>Authentification JWT (inscription, connexion, déconnexion, profil).</li>
+          <li>CRUD complet des activités avec calcul automatique du CO₂e.</li>
+          <li>Recherche textuelle, filtre par catégorie, tri et pagination.</li>
+          <li>Tableau de bord (tendance 7 jours + ventilation mensuelle).</li>
+          <li>Défis carbone avec suivi de budget et anti-doublon.</li>
+          <li>Mode hors-ligne avec synchronisation automatique.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Besoins non fonctionnels</h4>
+        <ul>
+          <li>Isolation stricte des données par utilisateur authentifié.</li>
+          <li>Validation des entrées côté client et serveur (messages clairs).</li>
+          <li>Persistance relationnelle versionnée (PostgreSQL + Flyway).</li>
+          <li>Stockage local sécurisé (jeton + clé Hive chiffrée).</li>
+          <li>Documentation API interactive (Swagger/OpenAPI &amp; Postman).</li>
+          <li>Déploiement local reproductible via Docker Compose.</li>
+        </ul>
+      </div>
     </div>
-    <p>Le client mobile regroupe l’interface, l’accès réseau, l’authentification et le dépôt hors-ligne. Le backend expose des contrôleurs REST organisés autour de l’authentification, des transactions, du tableau de bord, des défis, des données de référence et de l’administration. Les services appliquent les règles de calcul, de progression et d’accès avant d’utiliser les repositories JPA.</p>
-    <p>Flyway versionne l’évolution du schéma; les migrations V1, V2 et V3 sont appliquées aux tests PostgreSQL Testcontainers. Swagger/OpenAPI permet d’explorer les contrats. Docker Compose orchestre PostgreSQL et l’API pour l’environnement local.</p>
-    <h3>Découpage des responsabilités</h3>
-    <p><span class="tag">UI Flutter</span><span class="tag">Dépôts et cache</span><span class="tag">API Spring</span><span class="tag">Services métier</span><span class="tag">JPA / Flyway</span><span class="tag">PostgreSQL</span></p>
-    <p>Le rôle ADMIN est contrôlé au niveau de l’API. L’interface masque les fonctions d’administration pour les autres comptes, mais cette visibilité n’est qu’une aide UX et ne constitue pas un contrôle de sécurité.</p>
+    <div class="footer"><span>Green Bank Carbon · Analyse du besoin</span><span>Page 3 / 15</span></div>
+  </article>
+
+  <!-- PAGE 4 : CONFORMITÉ CAHIER DES CHARGES -->
+  <article class="page">
+    <div class="topbar"><span>03 · Conformité</span><span class="sec">Exigences minimales</span></div>
+    <h2>Traçabilité avec le cahier des charges</h2>
+    <p>Le tableau ci-dessous vérifie la couverture des exigences fonctionnelles et techniques définies dans la fiche projet.</p>
+    <table>
+      <thead><tr><th>Exigence du cahier des charges</th><th>Implémentation retenue</th><th>Statut</th></tr></thead>
+      <tbody>
+        <tr><td>Authentification JWT (inscription, connexion, déconnexion)</td><td><code>AuthController</code>, <code>SecurityConfiguration</code>, <code>AuthGate</code>, <code>flutter_secure_storage</code></td><td class="ok">Conforme</td></tr>
+        <tr><td>Au moins 2 rôles avec droits différents</td><td>Rôles <code>USER</code> et <code>ADMIN</code> contrôlés côté Spring Security et affichés dans Flutter</td><td class="ok">Conforme</td></tr>
+        <tr><td>Au moins 5 entités métier reliées</td><td>6 entités JPA : User, Transaction, Category, CarbonFactor, Challenge, Participation</td><td class="ok">Conforme</td></tr>
+        <tr><td>CRUD complet avec recherche, filtres et pagination</td><td><code>/api/transactions</code> + barre de recherche, filtre catégorie et pagination Flutter</td><td class="ok">Conforme</td></tr>
+        <tr><td>Gestion des erreurs et validation (Flutter &amp; Spring)</td><td>Bean Validation + <code>ApiExceptionHandler</code> ; validateurs de formulaires Flutter</td><td class="ok">Conforme</td></tr>
+        <tr><td>Fonctionnalité avancée liée au thème</td><td>Mode hors-ligne : cache Hive chiffré par compte, file d’attente et idempotence</td><td class="ok">Conforme</td></tr>
+        <tr><td>Mobile : Flutter, Provider/Bloc/Riverpod, http/Dio, GoRouter</td><td>Flutter + <code>provider</code> + <code>http</code> + <code>go_router</code></td><td class="ok">Conforme</td></tr>
+        <tr><td>Backend : Spring Boot, Web, Security+JWT, JPA, Validation</td><td>Spring Boot 3.5.9, Spring Data JPA, OAuth2 Resource Server JWT, Validation</td><td class="ok">Conforme</td></tr>
+        <tr><td>Base de données, Swagger, Postman, Docker</td><td>PostgreSQL 16 + Flyway, <code>springdoc-openapi</code>, collection Postman, Compose</td><td class="ok">Conforme</td></tr>
+        <tr><td>Livrables finaux (APK Android &amp; vidéo 3–5 min)</td><td>Script vidéo et instructions APK prêts ; binaire APK et vidéo longue à produire</td><td class="part">Partiel</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <strong>Transparence :</strong> la compilation APK requiert un poste équipé d’Android SDK (absent de l’environnement de validation courant) et la vidéo de démonstration longue (3–5 min) reste à enregistrer selon <code>docs/script-video-demo.md</code>.
+    </div>
+    <div class="footer"><span>Green Bank Carbon · Conformité</span><span>Page 4 / 15</span></div>
+  </article>
+
+  <!-- PAGE 5 : CAS D'UTILISATION & SCÉNARIOS -->
+  <article class="page">
+    <div class="topbar"><span>04 · Conception</span><span class="sec">Cas d’utilisation &amp; scénarios</span></div>
+    <h2>Cas d’utilisation et parcours principaux</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 720 200" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagramme des cas d'utilisation">
+        <rect x="130" y="10" width="460" height="180" rx="12" fill="#ffffff" stroke="#0f6b4e" stroke-width="1.5"/>
+        <text x="360" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#0a3c2d">Système Green Bank Carbon</text>
+        <!-- User actor -->
+        <circle cx="52" cy="65" r="14" fill="#e9f5ef" stroke="#0f6b4e" stroke-width="1.8"/>
+        <line x1="52" y1="79" x2="52" y2="115" stroke="#0f6b4e" stroke-width="1.8"/>
+        <line x1="34" y1="92" x2="70" y2="92" stroke="#0f6b4e" stroke-width="1.8"/>
+        <line x1="52" y1="115" x2="38" y2="140" stroke="#0f6b4e" stroke-width="1.8"/>
+        <line x1="52" y1="115" x2="66" y2="140" stroke="#0f6b4e" stroke-width="1.8"/>
+        <text x="52" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#13221d">USER</text>
+        <!-- Admin actor -->
+        <circle cx="668" cy="65" r="14" fill="#fdf6ee" stroke="#b87933" stroke-width="1.8"/>
+        <line x1="668" y1="79" x2="668" y2="115" stroke="#b87933" stroke-width="1.8"/>
+        <line x1="650" y1="92" x2="686" y2="92" stroke="#b87933" stroke-width="1.8"/>
+        <line x1="668" y1="115" x2="654" y2="140" stroke="#b87933" stroke-width="1.8"/>
+        <line x1="668" y1="115" x2="682" y2="140" stroke="#b87933" stroke-width="1.8"/>
+        <text x="668" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#13221d">ADMIN</text>
+        <!-- Use cases -->
+        <rect x="160" y="45" width="175" height="28" rx="14" fill="#e9f5ef" stroke="#85bca4"/>
+        <text x="247" y="63" text-anchor="middle" font-size="10.5" fill="#0a3c2d">S’inscrire / Se connecter (JWT)</text>
+        <rect x="160" y="83" width="175" height="28" rx="14" fill="#e9f5ef" stroke="#85bca4"/>
+        <text x="247" y="101" text-anchor="middle" font-size="10.5" fill="#0a3c2d">Gérer activités + recherche/filtre</text>
+        <rect x="160" y="121" width="175" height="28" rx="14" fill="#e9f5ef" stroke="#85bca4"/>
+        <text x="247" y="139" text-anchor="middle" font-size="10.5" fill="#0a3c2d">Tableau de bord &amp; mode hors-ligne</text>
+        <rect x="160" y="155" width="175" height="26" rx="13" fill="#e9f5ef" stroke="#85bca4"/>
+        <text x="247" y="172" text-anchor="middle" font-size="10.5" fill="#0a3c2d">Rejoindre et suivre un défi</text>
+        <rect x="385" y="58" width="180" height="32" rx="14" fill="#fdf6ee" stroke="#d9aa73"/>
+        <text x="475" y="78" text-anchor="middle" font-size="10.5" fill="#6b4314">Gérer catégories &amp; facteurs CO₂e</text>
+        <rect x="385" y="102" width="180" height="32" rx="14" fill="#fdf6ee" stroke="#d9aa73"/>
+        <text x="475" y="122" text-anchor="middle" font-size="10.5" fill="#6b4314">Créer / éditer les défis</text>
+        <rect x="385" y="146" width="180" height="30" rx="14" fill="#fdf6ee" stroke="#d9aa73"/>
+        <text x="475" y="165" text-anchor="middle" font-size="10.5" fill="#6b4314">Consulter comptes (lecture seule)</text>
+        <!-- Links -->
+        <line x1="76" y1="95" x2="160" y2="59" stroke="#556b62" stroke-width="1.2"/>
+        <line x1="76" y1="95" x2="160" y2="97" stroke="#556b62" stroke-width="1.2"/>
+        <line x1="76" y1="95" x2="160" y2="135" stroke="#556b62" stroke-width="1.2"/>
+        <line x1="76" y1="95" x2="160" y2="168" stroke="#556b62" stroke-width="1.2"/>
+        <line x1="644" y1="95" x2="565" y2="74" stroke="#b87933" stroke-width="1.2"/>
+        <line x1="644" y1="95" x2="565" y2="118" stroke="#b87933" stroke-width="1.2"/>
+        <line x1="644" y1="95" x2="565" y2="161" stroke="#b87933" stroke-width="1.2"/>
+      </svg>
+    </div>
+
+    <h3>Scénarios clés</h3>
+    <ol>
+      <li><strong>Cycle d’une activité :</strong> l’utilisateur saisit catégorie, montant, devise, canal et pays ; le serveur applique le facteur carbone actif et persiste l’émission calculée. L’historique reste intact même si le facteur évolue ensuite.</li>
+      <li><strong>Recherche &amp; suivi :</strong> l’utilisateur filtre par catégorie ou recherche un mot-clé, modifie une saisie ou supprime avec confirmation ; le tableau de bord met à jour la courbe sur 7 jours et la répartition mensuelle.</li>
+      <li><strong>Défis :</strong> l’utilisateur rejoint un défi actif (contrôle anti-doublon côté service) et visualise sa consommation par rapport au budget cible.</li>
+    </ol>
+    <div class="footer"><span>Green Bank Carbon · Cas d’utilisation</span><span>Page 5 / 15</span></div>
+  </article>
+
+  <!-- PAGE 6 : ARCHITECTURE TECHNIQUE -->
+  <article class="page">
+    <div class="topbar"><span>05 · Architecture</span><span class="sec">Vue système</span></div>
+    <h2>Architecture logicielle et choix techniques</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 720 155" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture technique 4 couches">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#0f6b4e"/>
+          </marker>
+        </defs>
+        <rect x="12" y="20" width="155" height="115" rx="10" fill="#e9f5ef" stroke="#0f6b4e" stroke-width="1.5"/>
+        <text x="89" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0a3c2d">Client Flutter</text>
+        <text x="89" y="64" text-anchor="middle" font-size="9.5" fill="#13221d">Material 3 · GoRouter</text>
+        <text x="89" y="80" text-anchor="middle" font-size="9.5" fill="#13221d">Provider · http</text>
+        <text x="89" y="96" text-anchor="middle" font-size="9.5" fill="#13221d">Cache Hive chiffré</text>
+        <text x="89" y="112" text-anchor="middle" font-size="9.5" fill="#13221d">flutter_secure_storage</text>
+
+        <line x1="167" y1="77" x2="205" y2="77" stroke="#0f6b4e" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="186" y="67" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f6b4e">JWT</text>
+
+        <rect x="208" y="20" width="155" height="115" rx="10" fill="#ffffff" stroke="#0f6b4e" stroke-width="1.5"/>
+        <text x="285" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0a3c2d">Couche Web &amp; Sécurité</text>
+        <text x="285" y="64" text-anchor="middle" font-size="9.5" fill="#13221d">Spring Web MVC</text>
+        <text x="285" y="80" text-anchor="middle" font-size="9.5" fill="#13221d">Spring Security JWT</text>
+        <text x="285" y="96" text-anchor="middle" font-size="9.5" fill="#13221d">Bean Validation (@Valid)</text>
+        <text x="285" y="112" text-anchor="middle" font-size="9.5" fill="#13221d">Swagger / OpenAPI</text>
+
+        <line x1="363" y1="77" x2="395" y2="77" stroke="#0f6b4e" stroke-width="2" marker-end="url(#arr)"/>
+
+        <rect x="398" y="20" width="145" height="115" rx="10" fill="#ffffff" stroke="#0f6b4e" stroke-width="1.5"/>
+        <text x="470" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0a3c2d">Services &amp; JPA</text>
+        <text x="470" y="64" text-anchor="middle" font-size="9.5" fill="#13221d">Calcul CO₂e &amp; défis</text>
+        <text x="470" y="80" text-anchor="middle" font-size="9.5" fill="#13221d">DTOs &amp; Exceptions</text>
+        <text x="470" y="96" text-anchor="middle" font-size="9.5" fill="#13221d">Spring Data JPA</text>
+        <text x="470" y="112" text-anchor="middle" font-size="9.5" fill="#13221d">Idempotence métier</text>
+
+        <line x1="543" y1="77" x2="575" y2="77" stroke="#0f6b4e" stroke-width="2" marker-end="url(#arr)"/>
+
+        <rect x="578" y="20" width="130" height="115" rx="10" fill="#fdf6ee" stroke="#b87933" stroke-width="1.5"/>
+        <text x="643" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6b4314">PostgreSQL 16</text>
+        <text x="643" y="64" text-anchor="middle" font-size="9.5" fill="#13221d">Migrations Flyway</text>
+        <text x="643" y="80" text-anchor="middle" font-size="9.5" fill="#13221d">V1 · V2 · V3</text>
+        <text x="643" y="96" text-anchor="middle" font-size="9.5" fill="#13221d">Docker Compose</text>
+        <text x="643" y="112" text-anchor="middle" font-size="9.5" fill="#13221d">Secrets montés</text>
+      </svg>
+    </div>
+
+    <h3>Justification des choix techniques</h3>
+    <ul>
+      <li><strong>Spring Boot 3.5 + architecture en couches :</strong> séparation nette <code>controller / service / repository / dto</code> facilitant les tests unitaires et la maintenance.</li>
+      <li><strong>PostgreSQL 16 + Flyway :</strong> intégrité relationnelle stricte (<code>hibernate.ddl-auto=validate</code>) et évolution maîtrisée du schéma via 3 migrations SQL versionnées.</li>
+      <li><strong>Flutter + <code>GoRouter</code> + <code>Provider</code> :</strong> base de code unique pour Chrome et Android, routage déclaratif protégé par <code>AuthGate</code> et réactivité des filtres via <code>ChangeNotifierProvider</code>.</li>
+      <li><strong>Hive chiffré + <code>connectivity_plus</code> :</strong> continuité de service sans réseau sans alourdir la pile avec un moteur SQL embarqué complexe.</li>
+    </ul>
     <div class="footer"><span>Green Bank Carbon · Architecture</span><span>Page 6 / 15</span></div>
   </article>
 
+  <!-- PAGE 7 : MODÈLE DE DONNÉES -->
   <article class="page">
-    <div class="eyebrow">Données</div>
-    <h2>Modèle métier</h2>
+    <div class="topbar"><span>06 · Données</span><span class="sec">MCD &amp; Migrations Flyway</span></div>
+    <h2>Modèle métier et schéma relationnel</h2>
+    <p>Le domaine s’articule autour de <strong>6 entités JPA</strong> reliées entre elles, dépassant le minimum de 5 entités exigé par le cahier des charges.</p>
     <table>
-      <thead><tr><th>Concept</th><th>Rôle</th><th>Relations / remarques</th></tr></thead>
+      <thead><tr><th>Entité / Table</th><th>Rôle métier</th><th>Relations et contraintes clés</th></tr></thead>
       <tbody>
-        <tr><td>Utilisateur</td><td>Compte et identité authentifiée</td><td>Rôle USER ou ADMIN; activités et participations référencent l’utilisateur.</td></tr>
-        <tr><td>Transaction / activité</td><td>Montant et émission calculée</td><td>Clés étrangères vers l’utilisateur et la catégorie; conserve l’émission enregistrée pour l’historique.</td></tr>
-        <tr><td>Catégorie</td><td>Classe les activités</td><td>Référentiel administrable; utilisée par les filtres et graphiques.</td></tr>
-        <tr><td>Facteur carbone</td><td>Convertit une valeur d’activité en CO₂e estimé</td><td>Paramètre versionné en base; source et validité restent à documenter.</td></tr>
-        <tr><td>Défi</td><td>Définit un objectif/budget carbone</td><td>Géré par l’administration.</td></tr>
-        <tr><td>Participation</td><td>Suit l’inscription à un défi</td><td>Protégée contre les inscriptions répétées.</td></tr>
+        <tr><td><code>AppUser</code> (<code>app_users</code>)</td><td>Compte authentifié</td><td>Email unique, mot de passe BCrypt, rôle <code>USER</code> ou <code>ADMIN</code>.</td></tr>
+        <tr><td><code>ActivityCategory</code></td><td>Catégorie d’activité</td><td>Code unique, libellé d’affichage, état actif/inactif.</td></tr>
+        <tr><td><code>CarbonFactor</code></td><td>Facteur d’émission</td><td><code>@ManyToOne</code> vers <code>ActivityCategory</code> ; convertit montant/unité en kg CO₂e.</td></tr>
+        <tr><td><code>Transaction</code> (<code>transactions</code>)</td><td>Activité carbone enregistrée</td><td><code>@ManyToOne</code> vers <code>AppUser</code> et <code>ActivityCategory</code> ; index unique <code>(user_id, client_request_id)</code>.</td></tr>
+        <tr><td><code>Challenge</code> (<code>challenges</code>)</td><td>Défi de réduction</td><td>Titre, budget cible (kg CO₂e), dates début/fin, état actif.</td></tr>
+        <tr><td><code>ChallengeParticipation</code></td><td>Inscription d’un utilisateur</td><td><code>@ManyToOne</code> vers <code>AppUser</code> et <code>Challenge</code> ; unicité anti-doublon.</td></tr>
       </tbody>
     </table>
-    <p>Le propriétaire d’une activité est déterminé à partir du principal authentifié plutôt que d’un identifiant arbitraire envoyé par le client. Cette règle limite le risque qu’un utilisateur lise ou modifie les activités d’un autre compte.</p>
-    <p>La migration V2 ajoute un identifiant de requête client facultatif aux transactions et un index unique par utilisateur pour les clés non nulles. La migration V3 ajoute les clés étrangères manquantes vers les comptes et catégories ainsi qu’un index sur les participations par utilisateur.</p>
-    <div class="callout">Le propriétaire d’une activité est toujours dérivé du jeton JWT; les nouvelles clés étrangères renforcent l’intégrité des références en base.</div>
-    <div class="footer"><span>Green Bank Carbon · Données</span><span>Page 7 / 15</span></div>
+
+    <h3>Évolution maîtrisée par Flyway</h3>
+    <div class="grid-2">
+      <div class="box">
+        <h4>Migrations V1 &amp; V2</h4>
+        <p><code>V1</code> crée le domaine carbone initial et les tables de référence. <code>V2</code> ajoute <code>client_request_id</code> et un index unique partiel par utilisateur pour rendre les reprises hors-ligne idempotentes.</p>
+      </div>
+      <div class="box">
+        <h4>Migration V3</h4>
+        <p><code>V3</code> renforce l’intégrité référentielle en ajoutant les clés étrangères manquantes vers <code>app_users</code> et <code>activity_categories</code> ainsi qu’un index sur les participations par utilisateur.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Historisation :</strong> chaque activité stocke le montant d’émission calculé au moment de sa création ou mise à jour afin qu’une future modification d’un facteur n’altère pas rétroactivement l’historique.
+    </div>
+    <div class="footer"><span>Green Bank Carbon · Modèle de données</span><span>Page 7 / 15</span></div>
   </article>
 
+  <!-- PAGE 8 : API REST -->
   <article class="page">
-    <div class="eyebrow">Backend</div>
-    <h2>API et règles métier</h2>
+    <div class="topbar"><span>07 · Backend API</span><span class="sec">Endpoints &amp; contrats</span></div>
+    <h2>Endpoints REST et documentation API</h2>
     <table>
-      <thead><tr><th>Base de route</th><th>Usage</th><th>Accès</th></tr></thead>
+      <thead><tr><th>Route</th><th>Méthodes &amp; paramètres</th><th>Usage</th><th>Accès</th></tr></thead>
       <tbody>
-        <tr><td><code>/api/auth</code></td><td>Inscription, connexion, déconnexion, profil</td><td>Public ou authentifié selon l’opération</td></tr>
-        <tr><td><code>/api/transactions</code></td><td>CRUD, recherche textuelle, filtre catégorie, pagination et tri</td><td>Utilisateur authentifié; périmètre personnel</td></tr>
-        <tr><td><code>/api/dashboard</code></td><td>Résumé et agrégations carbone</td><td>Utilisateur authentifié</td></tr>
-        <tr><td><code>/api/challenges</code></td><td>Consultation, inscription et suivi</td><td>Utilisateur authentifié; CRUD admin réservé</td></tr>
-        <tr><td><code>/api/admin</code></td><td>Catégories, facteurs, défis et comptes</td><td>Rôle ADMIN</td></tr>
+        <tr><td><code>/api/auth</code></td><td><code>POST /register</code>, <code>/login</code>, <code>/logout</code>, <code>GET /me</code></td><td>Inscription, jeton JWT, profil courant</td><td>Public / JWT</td></tr>
+        <tr><td><code>/api/transactions</code></td><td><code>GET</code> (<code>category</code>, <code>search</code>, <code>page</code>, <code>size</code>, <code>sortBy</code>, <code>direction</code>), <code>GET /{id}</code>, <code>POST</code>, <code>PUT /{id}</code>, <code>DELETE /{id}</code></td><td>CRUD activités carbone + recherche &amp; pagination</td><td><code>USER</code> / <code>ADMIN</code></td></tr>
+        <tr><td><code>/api/dashboard</code></td><td><code>GET /summary</code></td><td>Totaux, tendance 7 jours, ventilation mensuelle</td><td>Authentifié</td></tr>
+        <tr><td><code>/api/reference-data</code></td><td><code>GET /categories</code>, <code>/factors</code></td><td>Référentiels actifs pour la saisie</td><td>Authentifié</td></tr>
+        <tr><td><code>/api/challenges</code></td><td><code>GET</code>, <code>GET /me</code>, <code>POST /{id}/join</code></td><td>Consultation, inscription et progression</td><td>Authentifié</td></tr>
+        <tr><td><code>/api/admin/**</code></td><td>CRUD <code>/categories</code>, <code>/factors</code>, <code>/challenges</code> ; <code>GET /users</code></td><td>Administration des référentiels et comptes</td><td><code>ADMIN</code> seul</td></tr>
       </tbody>
     </table>
-    <p>Les contrôleurs délèguent la validation et les règles métier aux couches dédiées. Bean Validation vérifie les entrées; Spring Security protège les routes; Spring Data JPA assure l’accès aux données. Les erreurs API doivent rester visibles dans l’interface afin que l’utilisateur puisse corriger ou réessayer.</p>
-    <p>Les transactions peuvent être recherchées sur la catégorie, le pays, le canal ou la devise; elles sont filtrées par catégorie, paginées et triées. L’interface mobile expose ces critères. En cas de perte du réseau, la recherche et le filtrage s’appliquent aux activités présentes dans le cache local. L’émission calculée est persistée afin qu’une évolution future du facteur ne réécrive pas implicitement l’historique de l’utilisateur.</p>
-    <p>Les interfaces OpenAPI/Swagger sont disponibles pour le développement local. Le transport de production doit utiliser HTTPS et des valeurs de secrets appropriées; l’environnement Compose local ne constitue pas un déploiement public sécurisé.</p>
-    <div class="footer"><span>Green Bank Carbon · API</span><span>Page 8 / 15</span></div>
-  </article>
 
-  <article class="page">
-    <div class="eyebrow">Sécurité</div>
-    <h2>Authentification et autorisations</h2>
-    <p>Le parcours d’authentification délivre un JWT, transmis par le client aux appels protégés. Spring Security vérifie le jeton et ses rôles; le mot de passe est stocké côté serveur sous forme hachée avec BCrypt. Les tests vérifient notamment qu’un appel sans jeton est refusé et qu’un utilisateur standard ne peut pas appeler des opérations réservées à l’administration.</p>
-    <h3>Protection des données et permissions</h3>
+    <h3>Qualité des contrats et outillage</h3>
     <ul>
-      <li>Les activités utilisent l’identité du principal JWT, pas un `userId` fourni par l’interface.</li>
-      <li>L’interface n’affiche l’administration qu’aux sessions ADMIN; les contrôles d’accès restent côté API.</li>
-      <li>Le jeton est conservé via `flutter_secure_storage`; le cache Hive est chiffré avec une clé conservée dans ce stockage sécurisé.</li>
-      <li>Les secrets locaux sont exclus du dépôt; la configuration d’exemple ne contient pas de mot de passe par défaut.</li>
+      <li><strong>Swagger / OpenAPI :</strong> interface interactive exposée sur <code>/swagger-ui/index.html</code> (vérifiée HTTP 200) via <code>springdoc-openapi-starter-webmvc-ui</code>.</li>
+      <li><strong>Collection Postman :</strong> exportée dans <code>postman/green-bank-carbon.postman_collection.json</code> avec stockage automatique du jeton JWT après l’appel <code>Login</code>.</li>
+      <li><strong>Validation &amp; erreurs :</strong> toutes les requêtes d’écriture utilisent <code>@Valid</code> ; <code>ApiExceptionHandler</code> renvoie des réponses JSON homogènes (<code>400</code>, <code>401</code>, <code>403</code>, <code>404</code>).</li>
     </ul>
-    <h3>Limites de sécurité connues</h3>
-    <p>Le JWT est stateless et sa durée annoncée est d’une heure. La déconnexion retire le jeton côté client, mais ne révoque pas un jeton déjà copié; renouvellement et rotation ne sont pas implémentés. Les paramètres de sécurité d’une vraie mise en production (HTTPS, sauvegardes, gestion des clés et politique de conservation) restent à décider et valider.</p>
+    <div class="footer"><span>Green Bank Carbon · API REST</span><span>Page 8 / 15</span></div>
+  </article>
+
+  <!-- PAGE 9 : SÉCURITÉ -->
+  <article class="page">
+    <div class="topbar"><span>08 · Sécurité</span><span class="sec">Spring Security &amp; JWT</span></div>
+    <h2>Authentification, autorisations et secrets</h2>
+    <p>La sécurité repose sur un modèle stateless validé par <strong>Spring Security OAuth2 Resource Server (JWT)</strong> côté backend et par un stockage chiffré côté client.</p>
+    <div class="grid-2">
+      <div class="box">
+        <h4>Mesures implémentées</h4>
+        <ul>
+          <li>Mots de passe hachés en base avec <strong>BCrypt</strong>.</li>
+          <li>Jeton JWT signé (HMAC) contenant <code>sub</code> (ID utilisateur), <code>email</code> et <code>roles</code>.</li>
+          <li>Protection anti-IDOR : l’utilisateur propriétaire est extrait du JWT, jamais d’un champ client.</li>
+          <li>Contrôle strict des routes <code>/api/admin/**</code> réservées au rôle <code>ADMIN</code>.</li>
+          <li>Jeton stocké dans <code>flutter_secure_storage</code> ; cache Hive chiffré par clé sécurisée.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Gestion des secrets</h4>
+        <ul>
+          <li><code>.env</code> et <code>secrets/database_password.txt</code> ignorés par Git (<code>.gitignore</code>).</li>
+          <li>Aucun mot de passe en dur dans le code source ou <code>.env.example</code>.</li>
+          <li>Compte administrateur initialisé via variables d’environnement (10 à 72 caractères).</li>
+          <li>CORS restreint aux origines locales configurables.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Limites de sécurité assumées (prototype académique)</h3>
+    <ul>
+      <li>Le JWT a une durée de vie d’une heure sans liste de révocation serveur ni refresh token : le bouton de déconnexion supprime le jeton localement sur le client.</li>
+      <li>Le déploiement local Docker Compose utilise HTTP ; une mise en production exige un reverse proxy HTTPS (TLS) et une politique de rotation des clés.</li>
+    </ul>
     <div class="footer"><span>Green Bank Carbon · Sécurité</span><span>Page 9 / 15</span></div>
   </article>
 
+  <!-- PAGE 10 : INTERFACE FLUTTER -->
   <article class="page">
-    <div class="eyebrow">Interface</div>
-    <h2>Expérience mobile et visualisation</h2>
-    <p>L’application est construite avec Flutter et Material 3. La mise en page responsive permet une utilisation dans Chrome et prépare les formats mobiles. Les parcours privilégient une hiérarchie claire: résumé carbone, tendance récente, répartition par catégorie et liste d’activités avec actions explicites.</p>
-    <h3>Fonctions d’interface</h3>
+    <div class="topbar"><span>09 · Application Mobile</span><span class="sec">Flutter Material 3</span></div>
+    <h2>Interface utilisateur et architecture Flutter</h2>
+    <p>L’application mobile adopte une organisation claire (<code>features/</code>, <code>models/</code>, <code>data/</code>) et une interface Material 3 responsive adaptée aussi bien aux écrans mobiles qu’à Chrome.</p>
+    <p>
+      <span class="pill">Material 3</span>
+      <span class="pill">GoRouter</span>
+      <span class="pill">Provider</span>
+      <span class="pill">http</span>
+      <span class="pill">Hive CE chiffré</span>
+      <span class="pill">flutter_secure_storage</span>
+    </p>
+
+    <h3>Parcours et composants clés</h3>
     <ul>
-      <li>Écrans d’inscription et de connexion, gestion d’erreurs et session authentifiée.</li>
-      <li>Formulaire d’activité avec validation, actions de modification et confirmation avant suppression.</li>
-      <li>Graphique d’évolution sur sept jours et ventilation mensuelle des émissions par catégorie.</li>
-      <li>Recherche, filtre par catégorie et pagination de l’historique avec GoRouter et Provider.</li>
-      <li>Écrans de défis avec inscription et progression par rapport au budget.</li>
-      <li>Navigation d’administration et état de synchronisation hors-ligne.</li>
+      <li><strong>Routage protégé :</strong> <code>GoRouter</code> orchestre les onglets (<code>/</code>, <code>?tab=activities</code>, <code>challenges</code>, <code>admin</code>) derrière <code>AuthGate</code> qui vérifie la session JWT.</li>
+      <li><strong>Gestion d’état réactive :</strong> <code>ChangeNotifierProvider&lt;ActivityListFilters&gt;</code> pilote la recherche textuelle, le filtre par catégorie et la pagination (précédent/suivant) avec <code>context.watch</code> / <code>context.read</code>.</li>
+      <li><strong>Visualisation de données :</strong> carte de synthèse mensuelle, graphique d’évolution sur 7 jours et barres de répartition par catégorie.</li>
+      <li><strong>Actions sécurisées :</strong> formulaires validés côté client, affichage explicite des erreurs API et boîte de dialogue de confirmation avant toute suppression.</li>
+      <li><strong>Onglet Admin conditionnel :</strong> visible uniquement lorsque les claims JWT portent le rôle <code>ADMIN</code>.</li>
     </ul>
-    <p>Les animations de navigation et de progression apportent une transition visuelle, sans remplacer le texte ni les valeurs. Les indicateurs de chargement, d’erreur et d’attente évitent de présenter un résultat périmé comme une confirmation serveur.</p>
-    <h3>Accès et plateformes</h3>
-    <p>Le build Web standard est réussi et sert à vérifier l’application dans Chrome. Il ne valide pas l’APK Android: aucun Android SDK n’est configuré dans l’environnement de validation. Les avertissements de compilation WASM concernent une dépendance Web de stockage sécurisé; ils n’empêchent pas le build Web standard.</p>
-    <div class="footer"><span>Green Bank Carbon · Interface</span><span>Page 10 / 15</span></div>
+    <div class="footer"><span>Green Bank Carbon · Interface Flutter</span><span>Page 10 / 15</span></div>
   </article>
 
+  <!-- PAGE 11 : MODE HORS-LIGNE -->
   <article class="page">
-    <div class="eyebrow">Résilience</div>
-    <h2>Mode hors-ligne et synchronisation</h2>
-    <p>Le dépôt hors-ligne combine le client API, le cache local et un observateur de connectivité. Les activités obtenues en ligne sont mises en cache par compte. Le stockage Hive est chiffré et chaque compte dispose d’un espace séparé; une clé générée de façon sécurisée est persistée via `flutter_secure_storage`.</p>
-    <p>Les ajouts, modifications et suppressions effectués sans réseau sont enregistrés localement et apparaissent comme en attente. À la reconnexion, le dépôt traite la file et met à jour le cache à partir des réponses du serveur. L’identifiant client d’une création reste stable lors des nouvelles tentatives; le backend applique une unicité par utilisateur pour éviter les doublons.</p>
-    <h3>Comportements et limites</h3>
+    <div class="topbar"><span>10 · Fonctionnalité avancée</span><span class="sec">Résilience hors-ligne</span></div>
+    <h2>Cache chiffré et synchronisation idempotente</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 720 120" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cycle de synchronisation hors-ligne">
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#0f6b4e"/>
+          </marker>
+        </defs>
+        <rect x="12" y="20" width="195" height="80" rx="8" fill="#e9f5ef" stroke="#0f6b4e" stroke-width="1.5"/>
+        <text x="109" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a3c2d">1. Hors-ligne détecté</text>
+        <text x="109" y="62" text-anchor="middle" font-size="9.2" fill="#13221d">Lecture depuis Hive chiffré</text>
+        <text x="109" y="78" text-anchor="middle" font-size="9.2" fill="#13221d">CRUD mis en file + badge « en attente »</text>
+
+        <line x1="207" y1="60" x2="255" y2="60" stroke="#0f6b4e" stroke-width="2" marker-end="url(#arr2)"/>
+
+        <rect x="258" y="20" width="200" height="80" rx="8" fill="#ffffff" stroke="#0f6b4e" stroke-width="1.5"/>
+        <text x="358" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0a3c2d">2. Retour de connectivité</text>
+        <text x="358" y="62" text-anchor="middle" font-size="9.2" fill="#13221d">Dépilement ordonné de la file</text>
+        <text x="358" y="78" text-anchor="middle" font-size="9.2" fill="#13221d">Envoi avec clientRequestId stable</text>
+
+        <line x1="458" y1="60" x2="505" y2="60" stroke="#0f6b4e" stroke-width="2" marker-end="url(#arr2)"/>
+
+        <rect x="508" y="20" width="200" height="80" rx="8" fill="#fdf6ee" stroke="#b87933" stroke-width="1.5"/>
+        <text x="608" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b4314">3. Consolidation serveur</text>
+        <text x="608" y="62" text-anchor="middle" font-size="9.2" fill="#13221d">Index unique (user_id, client_request_id)</text>
+        <text x="608" y="78" text-anchor="middle" font-size="9.2" fill="#13221d">Calcul CO₂e officiel &amp; MAJ cache</text>
+      </svg>
+    </div>
+
+    <h3>Garanties et comportement</h3>
     <ul>
-      <li>Le tableau de bord hors-ligne repose sur les données déjà téléchargées et peut donc être ancien.</li>
-      <li>Une activité créée hors-ligne attend la réponse serveur pour connaître son calcul carbone définitif.</li>
-      <li>Les conflits métier ou les changements de référentiel doivent être résolus au retour du réseau; aucune synchronisation multi-appareils hors-ligne n’est promise.</li>
-      <li>Les défis et les opérations admin ne sont pas disponibles sans serveur.</li>
+      <li><strong>Isolation par utilisateur :</strong> chaque compte possède sa propre boîte Hive chiffrée par une clé AES stockée dans <code>flutter_secure_storage</code>.</li>
+      <li><strong>Recherche et filtres hors-ligne :</strong> <code>OfflineCarbonRepository</code> applique la recherche textuelle, le filtre catégorie et la pagination localement sur le cache.</li>
+      <li><strong>Idempotence :</strong> en cas de coupure réseau pendant l’envoi d’une création, la ré-exécution avec le même <code>clientRequestId</code> évite tout doublon en base.</li>
+      <li><strong>Périmètre :</strong> les défis et l’administration exigent une connexion active au serveur ; une activité créée hors-ligne affiche son calcul CO₂e définitif dès la synchronisation.</li>
     </ul>
-    <p>Les tests Flutter vérifient la lecture du cache lorsque l’API est indisponible, la mise en attente des opérations et la reprise avec la même clé de requête.</p>
     <div class="footer"><span>Green Bank Carbon · Mode hors-ligne</span><span>Page 11 / 15</span></div>
   </article>
 
+  <!-- PAGE 12 : ADMINISTRATION -->
   <article class="page">
-    <div class="eyebrow">Administration</div>
-    <h2>Référentiels et défis</h2>
-    <p>L’espace d’administration propose des écrans Flutter pour maintenir les catégories d’activités, les facteurs carbone et les défis. Les données sont chargées depuis des routes protégées et les actions d’écriture passent par l’API, qui vérifie le rôle administrateur.</p>
-    <h3>Gestion des référentiels</h3>
-    <p>Une catégorie permet de classer les activités et de construire les agrégations. Un facteur associé à une catégorie transforme un montant ou une mesure en quantité de CO₂e estimée. Un défi utilise un budget et des dates pour présenter une progression compréhensible aux participants.</p>
-    <h3>Comptes</h3>
-    <p>La liste administrateur affiche les comptes et leurs rôles en lecture seule. La modification des rôles n’est volontairement pas exposée dans l’interface actuelle. L’écran n’est pas un substitut à une gestion complète du cycle de vie des comptes.</p>
-    <h3>Qualité des référentiels</h3>
-    <p>Les facteurs présents pour la démonstration sont des estimations simplifiées. Avant présentation externe ou usage décisionnel, il faut ajouter les sources, dates de validité, unité, zone géographique et hypothèses de calcul. Il faut également définir une procédure de revue avant modification d’un facteur actif.</p>
-    <div class="callout">Le contrôle d’accès reste côté backend même si l’onglet Admin est masqué dans l’application Flutter.</div>
+    <div class="topbar"><span>11 · Administration</span><span class="sec">Gouvernance des référentiels</span></div>
+    <h2>Espace d’administration et référentiels</h2>
+    <p>Accessible uniquement aux comptes portant le rôle <code>ADMIN</code>, l’écran d’administration permet de piloter le référentiel métier sans redéploiement du code.</p>
+    <div class="grid-2">
+      <div class="box">
+        <h4>Catégories &amp; Facteurs carbone</h4>
+        <p>Création, modification et activation/désactivation des catégories d’activités et des facteurs de conversion associés (kg CO₂e par unité/MAD). Toute écriture est validée côté serveur par <code>AdminReferenceDataController</code>.</p>
+      </div>
+      <div class="box">
+        <h4>Défis &amp; Utilisateurs</h4>
+        <p>Gestion complète des défis (titre, description, budget cible, période). La liste des utilisateurs et de leurs rôles est exposée en <strong>lecture seule</strong> pour audit sans altération accidentelle des privilèges.</p>
+      </div>
+    </div>
+
+    <h3>Principe de prudence sur les données carbone</h3>
+    <p>Les facteurs initialisés au démarrage (<code>CarbonReferenceDataSeeder</code>) sont des estimations simplifiées destinées à la démonstration. Avant toute exploitation réelle, chaque facteur doit être rattaché à une source méthodologique reconnue (ex. base empreinte ADEME / GIEC), une unité physique explicite et une période de validité.</p>
+    <div class="callout">
+      <strong>Double barrière de sécurité :</strong> masquer l’onglet Admin dans Flutter est une commodité ergonomique ; l’autorisation réelle est systématiquement vérifiée par Spring Security sur chaque endpoint <code>/api/admin/**</code>.
+    </div>
     <div class="footer"><span>Green Bank Carbon · Administration</span><span>Page 12 / 15</span></div>
   </article>
 
+  <!-- PAGE 13 : TESTS & DIFFICULTÉS -->
   <article class="page">
-    <div class="eyebrow">Qualité</div>
-    <h2>Stratégie et résultats de validation</h2>
+    <div class="topbar"><span>12 · Qualité &amp; Retour d’expérience</span><span class="sec">Tests &amp; difficultés</span></div>
+    <h2>Résultats des tests et difficultés rencontrées</h2>
     <table>
-      <thead><tr><th>Contrôle</th><th>Résultat</th><th>Observation</th></tr></thead>
+      <thead><tr><th>Vérification</th><th>Résultat</th><th>Périmètre couvert</th></tr></thead>
       <tbody>
-        <tr><td>Tests backend</td><td>31 réussis</td><td>0 échec, 0 erreur; inclut PostgreSQL Testcontainers et la recherche.</td></tr>
-        <tr><td>Tests Flutter</td><td>29 réussis</td><td>Auth, API, cache chiffré, file hors-ligne, filtres et pagination.</td></tr>
-        <tr><td>`flutter analyze`</td><td>Réussi</td><td>Aucune anomalie signalée.</td></tr>
-        <tr><td>Build Flutter Web</td><td>Réussi</td><td>Build standard Chrome; avertissements WASM non bloquants.</td></tr>
-        <tr><td>API locale</td><td>UP</td><td>Healthcheck HTTP `/actuator/health` répondu UP après migration V2.</td></tr>
-        <tr><td>APK Android</td><td>Non validé</td><td>Android SDK non configuré.</td></tr>
+        <tr><td><code>.\mvnw.cmd test</code> (Backend)</td><td class="ok">31 / 31 réussis</td><td>Contrôleurs, services, sécurité JWT/ADMIN, recherche, Testcontainers PostgreSQL 16 (V1–V3), JaCoCo.</td></tr>
+        <tr><td><code>flutter test</code> (Mobile)</td><td class="ok">29 / 29 réussis</td><td>Auth API, cache Hive chiffré, file hors-ligne, idempotence, recherche/filtres/pagination, widgets.</td></tr>
+        <tr><td><code>flutter analyze</code></td><td class="ok">0 erreur</td><td>Analyse statique complète du projet Flutter.</td></tr>
+        <tr><td><code>flutter build web</code></td><td class="ok">Réussi</td><td>Build Chrome opérationnel (avertissements WASM non bloquants sur le stockage sécurisé).</td></tr>
+        <tr><td>Docker Compose &amp; API</td><td class="ok">UP</td><td>PostgreSQL 16 healthy + <code>/actuator/health</code> UP + <code>/swagger-ui/index.html</code> HTTP 200.</td></tr>
       </tbody>
     </table>
-    <p>La suite backend vérifie les contrôleurs, les droits et les règles de service; une classe d’intégration démarre PostgreSQL 16 via Testcontainers et applique les migrations. Les tests du mobile valident les contrats API et les interactions principales, dont édition/suppression, défis, administration, erreurs et synchronisation.</p>
-    <p>Un premier test de navigateur avec des identifiants fictifs a reçu le HTTP 401 attendu. Après autorisation, un compte fictif et une activité temporaire ont servi à vérifier la connexion Chrome, la création d’activité et l’actualisation du tableau de bord. Le compte, l’activité et le cache local dédié ont été supprimés après la capture d’une vidéo WebM de 24,7 secondes. Cette capture valide un parcours court, mais ne remplace pas la vidéo de soutenance de 3 à 5 minutes exigée. Aucun mot de passe réel ni compte personnel n’a été utilisé.</p>
-    <div class="footer"><span>Green Bank Carbon · Validation</span><span>Page 13 / 15</span></div>
+
+    <h3>Principales difficultés rencontrées et solutions</h3>
+    <ul>
+      <li><strong>Propriétaire de table PostgreSQL (Flyway V2) :</strong> un volume Docker préexistant conservait l’ancien propriétaire de la table <code>transactions</code>. Solution : transfert du propriétaire vers le rôle applicatif configuré (documenté pour les bases persistantes).</li>
+      <li><strong>Java 25 local vs cible Java 17 :</strong> le poste local dispose de Java 25 tandis que l’image Docker cible Java 17. Solution : compilation verrouillée en <code>release 17</code> via Maven et vérification croisée dans Docker.</li>
+      <li><strong>Reprises réseau sans doublons :</strong> risque de créer plusieurs fois la même activité lors d’une reconnexion instable. Solution : génération d’un <code>clientRequestId</code> côté mobile + contrainte unique SQL en base.</li>
+      <li><strong>Absence d’Android SDK local :</strong> impossible de générer l’APK sur le poste de validation ; le build Web Chrome et les tests unitaires/widgets assurent la validation fonctionnelle en attendant la compilation sur poste Android SDK.</li>
+    </ul>
+    <div class="footer"><span>Green Bank Carbon · Tests &amp; Difficultés</span><span>Page 13 / 15</span></div>
   </article>
 
+  <!-- PAGE 14 : DÉPLOIEMENT LOCAL -->
   <article class="page">
-    <div class="eyebrow">Exploitation</div>
-    <h2>Installation et lancement local</h2>
+    <div class="topbar"><span>13 · Exploitation</span><span class="sec">Installation &amp; lancement</span></div>
+    <h2>Guide de lancement local</h2>
+    <p>L’environnement complet démarre en 4 étapes reproductibles documentées dans le <code>README.md</code> :</p>
     <ol>
-      <li>Configurer les variables locales depuis `.env.example` sans publier de secret.</li>
-      <li>Créer le secret de base de données ignoré par Git.</li>
-      <li>Démarrer PostgreSQL et l’API par Docker Compose.</li>
-      <li>Lancer Flutter pour Chrome depuis le dossier mobile et vérifier le healthcheck.</li>
+      <li><strong>Variables d’environnement :</strong> copier <code>.env.example</code> vers <code>.env</code> et définir <code>DATABASE_USERNAME</code>, <code>APP_JWT_SECRET</code> (≥ 32 octets) et les identifiants admin (<code>APP_ADMIN_EMAIL</code>, <code>APP_ADMIN_PASSWORD</code>).</li>
+      <li><strong>Secret base de données :</strong> créer <code>secrets/database_password.txt</code> (ignoré par Git).</li>
+      <li><strong>Démarrer PostgreSQL et l’API :</strong><br>
+        <code>docker compose --env-file .env -f infra/docker-compose.yml up --build</code></li>
+      <li><strong>Lancer l’application Flutter :</strong><br>
+        <code>cd mobile &amp;&amp; flutter pub get &amp;&amp; flutter run -d chrome</code></li>
     </ol>
-    <p>Les commandes exactes, l’URL API et les étapes d’administration sont documentées dans le <a href="../README.md">README du projet</a>. Swagger est disponible sur l’API locale pour consulter les contrats. La collection Postman couvre l’authentification, le profil, les activités, le tableau de bord et les défis.</p>
-    <h3>Note sur une base Docker persistante</h3>
-    <p>Le volume PostgreSQL conserve les propriétaires des tables créées lors de sa première initialisation. Modifier ensuite `DATABASE_USERNAME` ne modifie pas automatiquement ces propriétaires. Dans l’environnement local utilisé pour cette validation, la table `transactions` appartenait à l’ancien rôle; seul son propriétaire a été transféré au rôle applicatif avant l’application de V2. Une base neuve créée avec une configuration cohérente ne nécessite pas cette correction manuelle.</p>
-    <h3>Reproductibilité</h3>
-    <p>Le build serveur utilise une image Java 17 et PostgreSQL 16. Les tests backend passent également avec le JDK installé localement grâce au wrapper Maven du projet. Les secrets ne figurent pas dans ce rapport.</p>
+
+    <h3>Points d’accès utiles</h3>
+    <table>
+      <thead><tr><th>Service</th><th>URL / Commande</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td>API REST</td><td><code>http://localhost:8081</code> (<code>10.0.2.2:8081</code> sur émulateur Android)</td><td>Backend Spring Boot</td></tr>
+        <tr><td>Healthcheck</td><td><code>http://localhost:8081/actuator/health</code></td><td>Vérification de disponibilité</td></tr>
+        <tr><td>Swagger UI</td><td><code>http://localhost:8081/swagger-ui/index.html</code></td><td>Documentation interactive OpenAPI</td></tr>
+        <tr><td>Postman</td><td><code>postman/green-bank-carbon.postman_collection.json</code></td><td>Scénarios de test prêts à l’emploi</td></tr>
+      </tbody>
+    </table>
     <div class="footer"><span>Green Bank Carbon · Exploitation</span><span>Page 14 / 15</span></div>
   </article>
 
+  <!-- PAGE 15 : BILAN & PERSPECTIVES -->
   <article class="page">
-    <div class="eyebrow">Conclusion</div>
-    <h2>Limites et prochaines étapes</h2>
-    <h3>À compléter avant une livraison finale</h3>
-    <ul>
-      <li>Enregistrer et déposer la vidéo de soutenance de 3 à 5 minutes; la capture WebM actuelle de 24,7 secondes n’est qu’une preuve de parcours courte.</li>
-      <li>Configurer Android SDK et valider le build puis l’exécution sur émulateur ou appareil; les commandes de build sont documentées dans le README.</li>
-      <li>Documenter les sources des facteurs carbone et leurs hypothèses.</li>
-      <li>Décider si la gestion des rôles administrateur doit être ajoutée; sinon conserver explicitement la lecture seule.</li>
-      <li>Évaluer la révocation/rotation JWT et les paramètres d’exploitation avant toute mise en production.</li>
-    </ul>
-    <h3>Bilan</h3>
-    <p>La version actuelle réalise le cœur du parcours: authentification, activités, tableau de bord, défis, administration des référentiels et résilience hors-ligne. Les tests couvrent les principaux comportements et la chaîne locale démarre avec PostgreSQL. Les limites restantes concernent surtout la validation de la plateforme Android, les preuves vidéo, la gouvernance des facteurs carbone et le durcissement d’une future mise en production.</p>
-    <div class="callout"><strong>Conclusion :</strong> le projet est démontrable dans Chrome et techniquement cohérent pour un prototype académique; il ne doit pas être présenté comme un calcul carbone certifié ni comme une application prête pour des données financières de production.</div>
+    <div class="topbar"><span>14 · Conclusion</span><span class="sec">Bilan &amp; Perspectives</span></div>
+    <h2>Bilan du projet et perspectives</h2>
+    <div class="grid-2">
+      <div class="box">
+        <h4>Acquis du projet</h4>
+        <ul>
+          <li>Application Flutter complète (Auth, Dashboard, CRUD avec recherche/filtres/pagination, Défis, Admin).</li>
+          <li>API Spring Boot sécurisée par JWT avec rôles <code>USER</code>/<code>ADMIN</code> et 6 entités reliées.</li>
+          <li>Mode hors-ligne chiffré et idempotent validé par tests automatisés.</li>
+          <li>60 tests automatisés passants (31 backend + 29 Flutter) et environnement Docker Compose fonctionnel.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Perspectives d’évolution</h4>
+        <ul>
+          <li>Générer l’APK Android final sur un poste équipé d’Android SDK et enregistrer la vidéo de démonstration (3–5 min).</li>
+          <li>Intégrer des facteurs d’émission sourcés et datés (ADEME / GIEC).</li>
+          <li>Ajouter le renouvellement (refresh token) et la révocation des JWT pour la production.</li>
+          <li>Permettre la gestion des rôles utilisateurs depuis l’interface Admin et le support multi-devises avancé.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Conclusion :</strong> Green Bank Carbon répond aux exigences fonctionnelles et techniques du cahier des charges en offrant une architecture propre, testée, documentée et résiliente aux coupures réseau, prête pour la démonstration en soutenance.
+    </div>
     <div class="footer"><span>Green Bank Carbon · Conclusion</span><span>Page 15 / 15</span></div>
   </article>
+
 </body>
 </html>

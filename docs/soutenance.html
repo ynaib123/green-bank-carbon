@@ -5,187 +5,391 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Green Bank Carbon — Soutenance</title>
   <style>
-    :root { font-family: "Segoe UI", Arial, sans-serif; color: #eff8f2; background: #081c18; }
+    :root {
+      --bg-0: #061813;
+      --bg-1: #0d2b22;
+      --ink: #eef7f1;
+      --muted: #a6c4b5;
+      --accent: #6ee7a8;
+      --accent-2: #f3c178;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(145, 212, 169, 0.28);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; }
-    .slide { display: none; min-height: 100vh; padding: 8vh 10vw 12vh; background: radial-gradient(circle at 85% 15%, #1b6348 0, transparent 35%), linear-gradient(135deg, #081c18, #102d25); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg-0);
+    }
+    .slide {
+      display: none;
+      min-height: 100vh;
+      padding: 6vh 7vw 10vh;
+      background: radial-gradient(circle at 88% 12%, rgba(28, 128, 92, 0.38) 0%, transparent 40%),
+                  radial-gradient(circle at 10% 90%, rgba(184, 121, 51, 0.14) 0%, transparent 35%),
+                  linear-gradient(135deg, var(--bg-0), var(--bg-1));
+      position: relative;
+    }
     .slide.active { display: flex; flex-direction: column; justify-content: center; }
-    .eyebrow { color: #91d4a9; letter-spacing: .15em; font-weight: 700; text-transform: uppercase; }
-    h1 { max-width: 900px; margin: 2vh 0; font-size: clamp(3rem, 8vw, 6.8rem); line-height: .98; }
-    h2 { margin: 2vh 0 4vh; color: #a4e1b5; font-size: clamp(2.2rem, 5vw, 4rem); }
-    p, li { max-width: 980px; color: #d3e6da; font-size: clamp(1.1rem, 2vw, 1.65rem); line-height: 1.5; }
-    ul { display: grid; gap: 1.5vh; padding-left: 1.1em; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 2vh; margin-top: 2vh; }
-    .card { padding: 2.5vh 2vw; border: 1px solid #47795e; border-radius: 18px; background: #ffffff0b; }
-    .card strong { display: block; margin-bottom: 1vh; color: #a4e1b5; font-size: 1.35rem; }
-    .metric { color: #b7efc4; font-size: clamp(2.3rem, 5vw, 4rem); font-weight: 800; }
-    .bar { height: 12px; margin: 2vh 0; overflow: hidden; border-radius: 9px; background: #294438; }
-    .bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4bbe81, #c0e987); }
-    .controls { position: fixed; right: 3vw; bottom: 3vh; display: flex; align-items: center; gap: 12px; }
-    button { padding: 10px 16px; border: 1px solid #71b78a; border-radius: 10px; color: white; background: #164531; font: inherit; cursor: pointer; }
-    button:hover { background: #236244; }
-    #counter { min-width: 70px; text-align: center; color: #b7efc4; }
-    .note { margin-top: 4vh; color: #9ab4a4; font-size: .95rem; }
+    .slide-head {
+      position: absolute;
+      top: 3.5vh;
+      left: 7vw;
+      right: 7vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(145, 212, 169, 0.16);
+      padding-bottom: 1.2vh;
+    }
+    .eyebrow {
+      color: var(--accent);
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      margin-bottom: 1vh;
+    }
+    h1 {
+      max-width: 900px;
+      margin: 1.5vh 0 2vh;
+      font-size: clamp(2.8rem, 6.8vw, 5.4rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0 0 3vh;
+      color: #ffffff;
+      font-size: clamp(1.9rem, 4vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    p, li {
+      max-width: 980px;
+      color: #d7ebe0;
+      font-size: clamp(1rem, 1.65vw, 1.32rem);
+      line-height: 1.48;
+      margin: 0 0 1.2vh;
+    }
+    ul { display: grid; gap: 1.2vh; padding-left: 1.2em; margin: 0; }
+    code {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(110, 231, 168, 0.14);
+      color: var(--accent);
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap: 2.2vh 2vw; margin-top: 1.5vh; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2vh 1.6vw; margin-top: 1.8vh; }
+    .card {
+      padding: 2.4vh 1.8vw;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+    }
+    .card strong { display: block; margin-bottom: 0.8vh; color: var(--accent); font-size: 1.18rem; }
+    .card.warm strong { color: var(--accent-2); }
+    .metric { display: block; color: var(--accent); font-size: clamp(2.1rem, 4.2vw, 3.4rem); font-weight: 800; line-height: 1.05; margin-bottom: 0.6vh; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2vh; }
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(110, 231, 168, 0.1);
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .diagram-wrap {
+      margin-top: 1.5vh;
+      padding: 2vh 1.5vw;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .note { margin-top: 2.5vh; color: var(--muted); font-size: 0.95rem; }
+    .controls { position: fixed; right: 3vw; bottom: 2.5vh; display: flex; align-items: center; gap: 10px; z-index: 10; }
+    button {
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: white;
+      background: rgba(16, 65, 47, 0.9);
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #1d6b4d; }
+    #counter { min-width: 64px; text-align: center; color: var(--accent); font-weight: 600; }
     @media print {
       @page { size: A4 landscape; margin: 0; }
-      .slide { display: flex !important; width: 297mm; height: 210mm; min-height: 210mm; padding: 16mm 22mm 20mm; break-after: page; }
+      .slide { display: flex !important; width: 297mm; height: 210mm; min-height: 210mm; padding: 18mm 20mm 16mm; break-after: page; }
       .slide:last-of-type { break-after: auto; }
+      .slide-head { top: 8mm; left: 20mm; right: 20mm; }
       .controls { display: none; }
     }
   </style>
 </head>
 <body>
   <main>
+    <!-- SLIDE 1 -->
     <section class="slide active" aria-label="Titre">
-      <div class="eyebrow">Projet d’application mobile · 2026</div>
-      <h1>Green Bank<br>Carbon</h1>
-      <p>Rendre visible l’empreinte estimée de ses activités, suivre son évolution et agir.</p>
-      <p class="note">Présentation de projet · état au 16 décembre 2026</p>
+      <div class="eyebrow">Soutenance de projet · Flutter &amp; Spring Boot · 2026</div>
+      <h1>Green Bank Carbon</h1>
+      <p>Suivi d’empreinte carbone personnelle : application mobile Flutter connectée à une API REST sécurisée Spring Boot &amp; PostgreSQL avec mode hors-ligne.</p>
+      <div class="badge-row">
+        <span class="badge">Thème 9 · Durabilité &amp; Impact</span>
+        <span class="badge">Flutter · GoRouter · Provider</span>
+        <span class="badge">Spring Boot 3.5 · JWT · PostgreSQL 16</span>
+      </div>
+      <p class="note">Équipe : Youssef Naib · Oussama Lamzily · Abdellah Berakkouch · Zaidan Abdelhalim — 16 décembre 2026</p>
     </section>
-    <section class="slide" aria-label="Problème">
-      <div class="eyebrow">01 · Le besoin</div>
-      <h2>Comprendre avant d’agir</h2>
-      <ul>
-        <li>Les émissions quotidiennes sont dispersées entre plusieurs catégories.</li>
-        <li>Les montants seuls n’indiquent pas les postes d’impact dominants.</li>
-        <li>Une vue simple peut aider à repérer les tendances et suivre un objectif.</li>
-      </ul>
-      <p class="note">Les résultats de l’application sont des estimations, pas une mesure certifiée.</p>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" aria-label="Plan">
+      <div class="slide-head"><span>Green Bank Carbon</span><span>Plan de soutenance</span></div>
+      <div class="eyebrow">Déroulement · 20 min + 10 min questions</div>
+      <h2>Structure de la présentation</h2>
+      <div class="cards">
+        <div class="card"><strong>1 · Projet &amp; Besoin (2 min)</strong>Problématique, acteurs et périmètre fonctionnel.</div>
+        <div class="card"><strong>2 · Architecture &amp; Choix (5 min)</strong>Client Flutter, API Spring Boot, modèle de données et sécurité.</div>
+        <div class="card"><strong>3 · Démonstration (8 min)</strong>Auth, CRUD + filtres, dashboard, défis, hors-ligne et Admin.</div>
+        <div class="card warm"><strong>4 · Bilan &amp; Équipe (3 min)</strong>Difficultés, résultats de tests, perspectives et tâches.</div>
+      </div>
     </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" aria-label="Besoin">
+      <div class="slide-head"><span>01 · Projet &amp; Besoin</span><span>Cadrage</span></div>
+      <div class="eyebrow">Problématique &amp; Acteurs</div>
+      <h2>Rendre l’empreinte quotidienne lisible</h2>
+      <div class="grid-2">
+        <div class="card">
+          <strong>Constat</strong>
+          <ul>
+            <li>Les émissions sont dispersées (transport, alimentation, énergie, achats).</li>
+            <li>Un simple relevé de montants ne révèle pas les postes les plus émetteurs.</li>
+            <li>Besoin d’un suivi simple, visuel et disponible même sans connexion.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong>Acteurs</strong>
+          <ul>
+            <li><code>USER</code> : gère ses activités, suit son tableau de bord et rejoint des défis.</li>
+            <li><code>ADMIN</code> : gère les catégories, facteurs carbone et défis ; consulte les comptes.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Les facteurs de démonstration produisent des estimations pédagogiques, non une certification carbone.</p>
+    </section>
+
+    <!-- SLIDE 4 -->
     <section class="slide" aria-label="Solution">
-      <div class="eyebrow">02 · La solution</div>
-      <h2>Du suivi à la progression</h2>
+      <div class="slide-head"><span>02 · Fonctionnalités</span><span>Cahier des charges</span></div>
+      <div class="eyebrow">Couverture fonctionnelle</div>
+      <h2>Un parcours complet de bout en bout</h2>
       <div class="cards">
-        <div class="card"><strong>Enregistrer</strong>Ajouter, corriger ou supprimer une activité.</div>
-        <div class="card"><strong>Comprendre</strong>Consulter l’évolution et les catégories contributrices.</div>
-        <div class="card"><strong>Agir</strong>Rejoindre un défi et suivre sa progression.</div>
-        <div class="card"><strong>Continuer</strong>Mettre des changements en attente sans réseau.</div>
+        <div class="card"><strong>Authentification JWT</strong>Inscription, connexion, déconnexion et séparation <code>USER</code> / <code>ADMIN</code>.</div>
+        <div class="card"><strong>Activités CRUD</strong>Ajout, édition, suppression confirmée, recherche, filtre catégorie et pagination.</div>
+        <div class="card"><strong>Tableau de bord &amp; Défis</strong>Tendance sur 7 jours, répartition mensuelle et progression sur objectifs.</div>
+        <div class="card warm"><strong>Mode hors-ligne</strong>Cache Hive chiffré par compte et synchronisation idempotente au retour réseau.</div>
       </div>
     </section>
+
+    <!-- SLIDE 5 -->
     <section class="slide" aria-label="Architecture">
-      <div class="eyebrow">03 · Architecture</div>
-      <h2>Client, API, base de données</h2>
-      <div class="cards">
-        <div class="card"><strong>Flutter</strong>Interface responsive pour Chrome et Android.</div>
-        <div class="card"><strong>Spring Boot</strong>API REST, JWT, règles métier et validation.</div>
-        <div class="card"><strong>PostgreSQL</strong>Persistance relationnelle et migrations Flyway.</div>
+      <div class="slide-head"><span>03 · Architecture</span><span>Choix techniques</span></div>
+      <div class="eyebrow">Vue système en couches</div>
+      <h2>Flutter, Spring Boot et PostgreSQL</h2>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 840 165" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="sarr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#6ee7a8"/>
+            </marker>
+          </defs>
+          <rect x="10" y="18" width="185" height="128" rx="12" fill="rgba(110,231,168,0.08)" stroke="#6ee7a8" stroke-width="1.5"/>
+          <text x="102" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#6ee7a8">Mobile Flutter</text>
+          <text x="102" y="70" text-anchor="middle" font-size="11.5" fill="#eef7f1">Material 3 · GoRouter</text>
+          <text x="102" y="90" text-anchor="middle" font-size="11.5" fill="#eef7f1">Provider · http</text>
+          <text x="102" y="110" text-anchor="middle" font-size="11.5" fill="#eef7f1">Hive chiffré · SecureStorage</text>
+
+          <line x1="195" y1="82" x2="232" y2="82" stroke="#6ee7a8" stroke-width="2" marker-end="url(#sarr)"/>
+          <text x="213" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#6ee7a8">JWT</text>
+
+          <rect x="235" y="18" width="185" height="128" rx="12" fill="rgba(255,255,255,0.05)" stroke="#91d4a9" stroke-width="1.5"/>
+          <text x="327" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">API Spring Boot</text>
+          <text x="327" y="70" text-anchor="middle" font-size="11.5" fill="#d7ebe0">Controllers · @Valid</text>
+          <text x="327" y="90" text-anchor="middle" font-size="11.5" fill="#d7ebe0">Spring Security JWT</text>
+          <text x="327" y="110" text-anchor="middle" font-size="11.5" fill="#d7ebe0">Swagger / OpenAPI</text>
+
+          <line x1="420" y1="82" x2="455" y2="82" stroke="#6ee7a8" stroke-width="2" marker-end="url(#sarr)"/>
+
+          <rect x="458" y="18" width="175" height="128" rx="12" fill="rgba(255,255,255,0.05)" stroke="#91d4a9" stroke-width="1.5"/>
+          <text x="545" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Services &amp; JPA</text>
+          <text x="545" y="70" text-anchor="middle" font-size="11.5" fill="#d7ebe0">Calcul CO₂e &amp; défis</text>
+          <text x="545" y="90" text-anchor="middle" font-size="11.5" fill="#d7ebe0">DTOs &amp; ApiExceptionHandler</text>
+          <text x="545" y="110" text-anchor="middle" font-size="11.5" fill="#d7ebe0">Repositories Spring Data</text>
+
+          <line x1="633" y1="82" x2="668" y2="82" stroke="#6ee7a8" stroke-width="2" marker-end="url(#sarr)"/>
+
+          <rect x="671" y="18" width="158" height="128" rx="12" fill="rgba(243,193,120,0.08)" stroke="#f3c178" stroke-width="1.5"/>
+          <text x="750" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#f3c178">PostgreSQL 16</text>
+          <text x="750" y="70" text-anchor="middle" font-size="11.5" fill="#eef7f1">6 entités reliées</text>
+          <text x="750" y="90" text-anchor="middle" font-size="11.5" fill="#eef7f1">Migrations Flyway V1–V3</text>
+          <text x="750" y="110" text-anchor="middle" font-size="11.5" fill="#eef7f1">Docker Compose</text>
+        </svg>
       </div>
-      <p class="note">Docker Compose fournit un environnement local; Swagger décrit l’API.</p>
+      <p class="note">Collection Postman et Swagger UI (`/swagger-ui/index.html`) disponibles pour tester chaque contrat.</p>
     </section>
-    <section class="slide" aria-label="Parcours">
-      <div class="eyebrow">04 · Parcours principal</div>
-      <h2>Une activité devient un indicateur</h2>
-      <div class="cards">
-        <div class="card"><strong>1 · Saisie</strong>Catégorie, montant, devise et date.</div>
-        <div class="card"><strong>2 · Calcul</strong>Application du facteur carbone configuré.</div>
-        <div class="card"><strong>3 · Historique</strong>Émission associée à l’activité persistée.</div>
-        <div class="card"><strong>4 · Visualisation</strong>Total, tendance et répartition.</div>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" aria-label="Données et API">
+      <div class="slide-head"><span>04 · Données &amp; Contrats</span><span>Backend</span></div>
+      <div class="eyebrow">Modèle relationnel &amp; REST</div>
+      <h2>6 entités métier reliées et API documentée</h2>
+      <div class="grid-2">
+        <div class="card">
+          <strong>Modèle JPA &amp; Flyway (V1–V3)</strong>
+          <ul>
+            <li><code>AppUser</code>, <code>ActivityCategory</code>, <code>CarbonFactor</code>.</li>
+            <li><code>Transaction</code> (émission historisée + <code>clientRequestId</code> unique).</li>
+            <li><code>Challenge</code> &amp; <code>ChallengeParticipation</code> (anti-doublon).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong>Groupes d’endpoints</strong>
+          <ul>
+            <li><code>/api/auth</code> : register, login, logout, me.</li>
+            <li><code>/api/transactions</code> : CRUD, <code>search</code>, <code>category</code>, pagination, tri.</li>
+            <li><code>/api/dashboard</code> &amp; <code>/api/challenges</code> : agrégats et suivi.</li>
+            <li><code>/api/admin/**</code> : référentiels, défis et comptes.</li>
+          </ul>
+        </div>
       </div>
     </section>
-    <section class="slide" aria-label="Interface">
-      <div class="eyebrow">05 · Expérience</div>
-      <h2>Une interface qui explique l’état</h2>
-      <ul>
-        <li>Material 3, mise en page responsive, navigation GoRouter et gestion d’état Provider.</li>
-        <li>Formulaires validés et erreurs API visibles.</li>
-        <li>Actions de modification et suppression avec confirmation.</li>
-        <li>Recherche, filtre par catégorie et pagination de l’historique.</li>
-        <li>Défis, progression et administration accessibles selon le rôle.</li>
-      </ul>
-    </section>
-    <section class="slide" aria-label="Hors-ligne">
-      <div class="eyebrow">06 · Résilience</div>
-      <h2>Le réseau peut s’interrompre</h2>
-      <div class="cards">
-        <div class="card"><strong>Cache</strong>Activités locales chiffrées et isolées par compte.</div>
-        <div class="card"><strong>File d’attente</strong>Créations, modifications et suppressions visibles.</div>
-        <div class="card"><strong>Reprise sûre</strong>Clé idempotente et contrainte unique côté serveur.</div>
-      </div>
-      <p class="note">Défis et opérations d’administration nécessitent encore une connexion.</p>
-    </section>
-    <section class="slide" aria-label="Administration">
-      <div class="eyebrow">07 · Gouvernance</div>
-      <h2>Référentiels contrôlés</h2>
-      <ul>
-        <li>Gestion des catégories, facteurs carbone et défis.</li>
-        <li>API vérifie le rôle ADMIN; cacher un onglet ne suffit pas pour sécuriser.</li>
-        <li>Comptes visibles en lecture seule; changement de rôles non disponible dans l’UI.</li>
-        <li>Facteurs carbone de démonstration à sourcer avant un usage externe.</li>
-      </ul>
-    </section>
+
+    <!-- SLIDE 7 -->
     <section class="slide" aria-label="Sécurité">
-      <div class="eyebrow">08 · Sécurité</div>
-      <h2>Accès par identité et rôle</h2>
+      <div class="slide-head"><span>05 · Sécurité</span><span>Protection</span></div>
+      <div class="eyebrow">Authentification, rôles &amp; validation</div>
+      <h2>Sécurité appliquée côté serveur et client</h2>
       <div class="cards">
-        <div class="card"><strong>JWT</strong>Ressources protégées et rôle vérifié au serveur.</div>
-        <div class="card"><strong>Mot de passe</strong>Hachage BCrypt côté backend.</div>
-        <div class="card"><strong>Données</strong>Activités liées au principal authentifié.</div>
-        <div class="card"><strong>Stockage local</strong>Jeton sécurisé; cache Hive chiffré.</div>
+        <div class="card"><strong>JWT &amp; BCrypt</strong>Mots de passe hachés ; jetons vérifiés par Spring Security.</div>
+        <div class="card"><strong>Anti-IDOR</strong>Propriétaire extrait du sujet JWT (<code>sub</code>), jamais du client.</div>
+        <div class="card"><strong>Validation double</strong><code>@Valid</code> + <code>ApiExceptionHandler</code> ; validateurs Flutter.</div>
+        <div class="card"><strong>Secrets protégés</strong><code>.env</code> hors Git ; jeton et clé Hive dans <code>flutter_secure_storage</code>.</div>
       </div>
-      <p class="note">Révocation et rotation des jetons restent à concevoir.</p>
     </section>
-    <section class="slide" aria-label="Résultats">
-      <div class="eyebrow">09 · Résultats vérifiés</div>
-      <h2>Une base testée</h2>
-      <div class="cards">
-        <div class="card"><span class="metric">31</span><strong>tests backend</strong>0 échec, 0 erreur; PostgreSQL Testcontainers.</div>
-        <div class="card"><span class="metric">29</span><strong>tests Flutter</strong>API, cache, hors-ligne, filtres et pagination.</div>
-        <div class="card"><span class="metric">UP</span><strong>API locale</strong>Healthcheck validé après V2.</div>
-      </div>
-      <p class="note">Analyse Flutter sans erreur; build Web standard réussi avec avertissements WASM non bloquants.</p>
-    </section>
-    <section class="slide" aria-label="Limites">
-      <div class="eyebrow">10 · Limites</div>
-      <h2>Ce qu’il reste à valider</h2>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" aria-label="Interface Mobile">
+      <div class="slide-head"><span>06 · Mobile Flutter</span><span>Expérience utilisateur</span></div>
+      <div class="eyebrow">Navigation, état &amp; visualisation</div>
+      <h2>Interface responsive Material 3</h2>
       <ul>
-        <li>APK Android et exécution sur émulateur : SDK absent; commandes de build dans le README.</li>
-        <li>Vidéo actuelle : démonstration courte de 24,7 s; la vidéo exigée de 3 à 5 minutes reste à enregistrer.</li>
-        <li>Sources et hypothèses des facteurs carbone.</li>
-        <li>Révocation JWT, gestion des rôles et stratégie de production.</li>
+        <li><strong>Navigation :</strong> <code>GoRouter</code> avec redirections protégées par <code>AuthGate</code>.</li>
+        <li><strong>État :</strong> <code>Provider</code> (<code>ChangeNotifierProvider&lt;ActivityListFilters&gt;</code>) pour recherche, filtre par catégorie et pagination.</li>
+        <li><strong>Tableau de bord :</strong> total mensuel, évolution sur 7 jours et ventilation par catégorie.</li>
+        <li><strong>Ergonomie :</strong> confirmation avant suppression, messages d’erreur API visibles et onglet Admin réservé au rôle <code>ADMIN</code>.</li>
       </ul>
     </section>
-    <section class="slide" aria-label="Répartition des contributions">
-      <div class="eyebrow">Équipe · Répartition des tâches</div>
-      <h2>Participation au projet</h2>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" aria-label="Hors-ligne">
+      <div class="slide-head"><span>07 · Fonctionnalité avancée</span><span>Mode hors-ligne</span></div>
+      <div class="eyebrow">Continuité sans réseau</div>
+      <h2>Cache chiffré et reprise idempotente</h2>
+      <div class="cards">
+        <div class="card"><strong>1 · Cache Hive chiffré</strong>Clé AES stockée dans <code>flutter_secure_storage</code>, isolée par utilisateur.</div>
+        <div class="card"><strong>2 · File d’attente locale</strong>Créations, modifications et suppressions marquées « en attente ».</div>
+        <div class="card warm"><strong>3 · Sync sans doublon</strong><code>clientRequestId</code> stable + index unique PostgreSQL (Flyway V2).</div>
+      </div>
+      <p class="note">La recherche et le filtrage fonctionnent aussi hors-ligne sur le cache local ; défis et admin requièrent le réseau.</p>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" aria-label="Démo">
+      <div class="slide-head"><span>08 · Démonstration</span><span>Parcours en direct (8 min)</span></div>
+      <div class="eyebrow">Scénario de démonstration</div>
+      <h2>Ce que nous montrons en direct</h2>
+      <div class="cards">
+        <div class="card"><strong>1 · Session</strong>Inscription / connexion JWT et arrivée sur le tableau de bord.</div>
+        <div class="card"><strong>2 · CRUD &amp; Filtres</strong>Ajout d’une activité, recherche, filtre catégorie, modification et suppression.</div>
+        <div class="card"><strong>3 · Défis</strong>Inscription à un défi actif et mise à jour de la jauge CO₂e.</div>
+        <div class="card warm"><strong>4 · Hors-ligne &amp; Admin</strong>Ajout hors-ligne puis sync auto ; gestion référentiels en compte <code>ADMIN</code>.</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide" aria-label="Difficultés">
+      <div class="slide-head"><span>09 · Difficultés &amp; Solutions</span><span>Retour d’expérience</span></div>
+      <div class="eyebrow">Problèmes rencontrés</div>
+      <h2>Obstacles techniques résolus</h2>
+      <ul>
+        <li><strong>Flyway V2 sur base persistante :</strong> table <code>transactions</code> détenue par un ancien rôle PostgreSQL → transfert de propriété vers le rôle applicatif.</li>
+        <li><strong>JDK 25 local vs Java 17 Docker :</strong> verrouillage Maven sur <code>release 17</code> et validation croisée dans l’image Docker.</li>
+        <li><strong>Doublons lors des reprises réseau :</strong> ajout d’un <code>clientRequestId</code> côté Flutter et contrainte unique SQL côté serveur.</li>
+        <li><strong>Android SDK absent sur le poste :</strong> validation complète sur Chrome + 29 tests Flutter ; commandes de build APK documentées.</li>
+      </ul>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide" aria-label="Résultats">
+      <div class="slide-head"><span>10 · Bilan &amp; Perspectives</span><span>Validation</span></div>
+      <div class="eyebrow">Qualité vérifiée</div>
+      <h2>Résultats des tests et perspectives</h2>
+      <div class="cards">
+        <div class="card"><span class="metric">31</span><strong>Tests backend</strong>0 échec (Testcontainers PostgreSQL 16 + JaCoCo).</div>
+        <div class="card"><span class="metric">29</span><strong>Tests Flutter</strong>0 échec + <code>flutter analyze</code> sans erreur.</div>
+        <div class="card"><span class="metric">UP</span><strong>Docker Compose</strong>PostgreSQL + API + Swagger vérifiés.</div>
+      </div>
+      <p class="note">Perspectives : build APK sur poste Android SDK, vidéo 3–5 min, facteurs sourcés (ADEME/GIEC) et refresh/révocation JWT.</p>
+    </section>
+
+    <!-- SLIDE 13 -->
+    <section class="slide" aria-label="Équipe">
+      <div class="slide-head"><span>11 · Équipe projet</span><span>Répartition des tâches</span></div>
+      <div class="eyebrow">Organisation</div>
+      <h2>Contributions de l’équipe</h2>
       <div class="cards">
         <div class="card"><strong>Youssef Naib</strong>Architecture globale, sécurité JWT et rôles, synchronisation hors-ligne, intégration et tests.</div>
         <div class="card"><strong>Oussama Lamzily</strong>Gestion des activités carbone (CRUD, recherche, filtres, pagination) et modèle de données.</div>
         <div class="card"><strong>Abdellah Berakkouch</strong>Tableau de bord, visualisation des émissions, défis environnementaux et suivi de progression.</div>
-        <div class="card"><strong>Zaidan Abdelhalim</strong>Écrans d’administration, documentation API (Swagger / Postman) et configuration Docker.</div>
+        <div class="card"><strong>Zaidan Abdelhalim</strong>Écrans d’administration, documentation API (Swagger / Postman) et conteneurisation Docker.</div>
       </div>
-    </section>
-    <section class="slide" aria-label="Conclusion">
-      <div class="eyebrow">Conclusion</div>
-      <h2>Une plateforme de sensibilisation, prête à évoluer</h2>
-      <p>Le cœur du parcours est en place: activités, tableau de bord, défis, administration et continuité hors-ligne. Les contrôles automatisés sont verts; les validations de plateforme, la preuve vidéo et la qualité des facteurs constituent les prochaines étapes.</p>
-      <p class="note">Merci · Questions</p>
+      <p class="note">Merci pour votre attention · Place aux questions</p>
     </section>
   </main>
+
   <nav class="controls" aria-label="Contrôles de présentation">
-    <button id="previous" type="button" aria-label="Diapositive précédente">←</button>
-    <span id="counter" aria-live="polite"></span>
-    <button id="next" type="button" aria-label="Diapositive suivante">→</button>
+    <button type="button" id="prev">Précédent</button>
+    <span id="counter">1 / 13</span>
+    <button type="button" id="next">Suivant</button>
   </nav>
+
   <script>
     const slides = Array.from(document.querySelectorAll('.slide'));
-    let active = 0;
-    function showSlide(index) {
-      active = (index + slides.length) % slides.length;
-      slides.forEach((slide, position) => {
-        slide.classList.toggle('active', position === active);
-        slide.setAttribute('aria-hidden', position === active ? 'false' : 'true');
-      });
-      document.getElementById('counter').textContent = `${active + 1} / ${slides.length}`;
-      history.replaceState(null, '', `#slide-${active + 1}`);
+    const counter = document.getElementById('counter');
+    let index = 0;
+    function show(nextIndex) {
+      index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+      counter.textContent = `${index + 1} / ${slides.length}`;
     }
-    document.getElementById('previous').addEventListener('click', () => showSlide(active - 1));
-    document.getElementById('next').addEventListener('click', () => showSlide(active + 1));
-    document.addEventListener('keydown', event => {
-      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) showSlide(active + 1);
-      if (['ArrowLeft', 'PageUp'].includes(event.key)) showSlide(active - 1);
+    document.getElementById('prev').addEventListener('click', () => show(index - 1));
+    document.getElementById('next').addEventListener('click', () => show(index + 1));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') show(index + 1);
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') show(index - 1);
     });
-    const initial = Number(location.hash.replace('#slide-', ''));
-    showSlide(Number.isInteger(initial) && initial > 0 ? initial - 1 : 0);
+    show(0);
   </script>
 </body>
 </html>
