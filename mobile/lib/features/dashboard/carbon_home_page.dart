@@ -634,13 +634,27 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
           subtitle:
               'Comprends l’impact de tes dépenses et avance à ton rythme.',
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 14),
         _CarbonHeroCard(
           isLoading: _isLoading,
           total: _summary?.totalCarbonKgCo2e ?? 0,
           activityCount: _summary?.activityCount ?? 0,
         ),
-        const SizedBox(height: 16),
+        if (_loadError != null) ...[
+          const SizedBox(height: 14),
+          _ErrorMessage(
+            title: 'Impossible de charger les activités.',
+            message: _loadError!,
+            onRetry: _loadActivities,
+          ),
+        ],
+        const SizedBox(height: 14),
+        _EcoInsightCard(
+          summary: _summary,
+          isLoading: _isLoading,
+          categoryLabel: _categoryLabel,
+        ),
+        const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
             final itemWidth = constraints.maxWidth > 680
@@ -685,14 +699,7 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
             );
           },
         ),
-        if (_loadError != null) ...[
-          const SizedBox(height: 16),
-          _ErrorMessage(
-            title: 'Impossible de charger les activités.',
-            message: _loadError!,
-            onRetry: _loadActivities,
-          ),
-        ],
+        if (_loadError != null) const SizedBox.shrink(),
         const SizedBox(height: 28),
         const _SectionHeading(
           title: 'Tes tendances',
@@ -775,7 +782,103 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
           title: 'Tes activités',
           subtitle: 'Modifie ou supprime une activité à tout moment.',
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 14),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _activitySearchController,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (value) {
+                    filters.setSearch(value);
+                    FocusScope.of(context).unfocus();
+                    _loadActivityPage();
+                  },
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: 'Rechercher',
+                    hintText: 'Catégorie, pays, canal ou devise',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: IconButton(
+                      tooltip: 'Effacer la recherche',
+                      onPressed: () {
+                        _activitySearchController.clear();
+                        filters.setSearch('');
+                        FocusScope.of(context).unfocus();
+                        _loadActivityPage();
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(filters.category),
+                  initialValue: filters.category ?? '',
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Catégorie',
+                    prefixIcon: Icon(Icons.filter_list_rounded),
+                  ),
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('Toutes')),
+                    ...availableCategories.map(
+                      (category) => DropdownMenuItem(
+                        value: category,
+                        child: Text(_categoryLabel(category)),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    filters.setCategory(
+                      value == null || value.isEmpty ? null : value,
+                    );
+                    FocusScope.of(context).unfocus();
+                    _loadActivityPage();
+                  },
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (filters.search.isNotEmpty || filters.category != null)
+                      TextButton.icon(
+                        onPressed: _activityPageLoading
+                            ? null
+                            : () {
+                                _activitySearchController.clear();
+                                filters.setSearch('');
+                                filters.setCategory(null);
+                                FocusScope.of(context).unfocus();
+                                _loadActivityPage();
+                              },
+                        icon: const Icon(Icons.restart_alt_rounded),
+                        label: const Text('Réinitialiser'),
+                      ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonalIcon(
+                      onPressed: _activityPageLoading
+                          ? null
+                          : () {
+                              filters.setSearch(
+                                _activitySearchController.text,
+                              );
+                              FocusScope.of(context).unfocus();
+                              _loadActivityPage();
+                            },
+                      icon: const Icon(Icons.search_rounded),
+                      label: const Text('Rechercher'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         if (page != null) ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -790,8 +893,24 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
                 icon: const Icon(Icons.chevron_left_rounded),
                 label: const Text('Précédent'),
               ),
-              Text(
-                '${page.page + 1} / ${page.totalPages == 0 ? 1 : page.totalPages}',
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer
+                      .withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${page.page + 1} / ${page.totalPages == 0 ? 1 : page.totalPages}',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: page.hasNext && !_activityPageLoading
@@ -806,71 +925,8 @@ class _CarbonHomePageState extends State<_CarbonHomeContent> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
         ],
-        TextField(
-          controller: _activitySearchController,
-          textInputAction: TextInputAction.search,
-          onSubmitted: (value) {
-            filters.setSearch(value);
-            FocusScope.of(context).unfocus();
-            _loadActivityPage();
-          },
-          decoration: InputDecoration(
-            labelText: 'Rechercher',
-            hintText: 'Catégorie, pays, canal ou devise',
-            prefixIcon: const Icon(Icons.search_rounded),
-            suffixIcon: IconButton(
-              tooltip: 'Effacer la recherche',
-              onPressed: () {
-                _activitySearchController.clear();
-                filters.setSearch('');
-                FocusScope.of(context).unfocus();
-                _loadActivityPage();
-              },
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          key: ValueKey(filters.category),
-          initialValue: filters.category ?? '',
-          decoration: const InputDecoration(
-            labelText: 'Catégorie',
-            prefixIcon: Icon(Icons.filter_list_rounded),
-          ),
-          items: [
-            const DropdownMenuItem(value: '', child: Text('Toutes')),
-            ...availableCategories.map(
-              (category) => DropdownMenuItem(
-                value: category,
-                child: Text(_categoryLabel(category)),
-              ),
-            ),
-          ],
-          onChanged: (value) {
-            filters.setCategory(value == null || value.isEmpty ? null : value);
-            FocusScope.of(context).unfocus();
-            _loadActivityPage();
-          },
-        ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton.tonalIcon(
-            onPressed: _activityPageLoading
-                ? null
-                : () {
-                    filters.setSearch(_activitySearchController.text);
-                    FocusScope.of(context).unfocus();
-                    _loadActivityPage();
-                  },
-            icon: const Icon(Icons.search_rounded),
-            label: const Text('Rechercher'),
-          ),
-        ),
-        const SizedBox(height: 18),
         if (_activityPageError != null)
           _ErrorMessage(
             title: 'Impossible de charger cet historique.',
@@ -1965,4 +2021,82 @@ String _formatDate(DateTime date) {
   return '${localDate.day.toString().padLeft(2, '0')}/'
       '${localDate.month.toString().padLeft(2, '0')}/'
       '${localDate.year}';
+}
+
+class _EcoInsightCard extends StatelessWidget {
+  const _EcoInsightCard({
+    required this.summary,
+    required this.isLoading,
+    required this.categoryLabel,
+  });
+
+  final CarbonDashboardSummary? summary;
+  final bool isLoading;
+  final String Function(String category) categoryLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading && summary == null) {
+      return const SizedBox.shrink();
+    }
+    final categories = summary?.byCategory ?? const <CategoryCarbonEmission>[];
+    final top = categories.isEmpty
+        ? null
+        : categories.reduce(
+            (a, b) => a.carbonKgCo2e >= b.carbonKgCo2e ? a : b,
+          );
+    final advice = switch (top?.category.toUpperCase()) {
+      'TRANSPORT' =>
+        'Poste principal : ${categoryLabel(top!.category)}. Privilégie le covoiturage ou les transports en commun sur tes trajets réguliers.',
+      'GROCERIES' =>
+        'Poste principal : ${categoryLabel(top!.category)}. Favorise les produits locaux et de saison pour réduire l’empreinte alimentaire.',
+      'ELECTRONICS' =>
+        'Poste principal : ${categoryLabel(top!.category)}. Allonge la durée de vie de tes appareils ou privilégie le reconditionné.',
+      'CLOTHING' =>
+        'Poste principal : ${categoryLabel(top!.category)}. Privilégie les matières durables et la seconde main.',
+      'RESTAURANT' =>
+        'Poste principal : ${categoryLabel(top!.category)}. Alterne avec des options végétariennes pour alléger ton bilan.',
+      null =>
+        'Ajoute ta première activité pour obtenir un conseil personnalisé selon ton poste principal.',
+      _ =>
+        'Poste principal : ${categoryLabel(top!.category)}. Suis son évolution hebdomadaire pour réduire ton impact.',
+    };
+    return Card(
+      color: const Color(0xFFEAF4EE),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.lightbulb_outline_rounded,
+              color: Color(0xFF176B4D),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Conseil personnalisé',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF124D37),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    advice,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF28473B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

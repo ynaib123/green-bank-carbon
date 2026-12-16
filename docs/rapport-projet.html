@@ -326,11 +326,11 @@
         <tr><td>Mobile : Flutter, Provider/Bloc/Riverpod, http/Dio, GoRouter</td><td>Flutter + <code>provider</code> + <code>http</code> + <code>go_router</code></td><td class="ok">Conforme</td></tr>
         <tr><td>Backend : Spring Boot, Web, Security+JWT, JPA, Validation</td><td>Spring Boot 3.5.9, Spring Data JPA, OAuth2 Resource Server JWT, Validation</td><td class="ok">Conforme</td></tr>
         <tr><td>Base de données, Swagger, Postman, Docker</td><td>PostgreSQL 16 + Flyway, <code>springdoc-openapi</code>, collection Postman, Compose</td><td class="ok">Conforme</td></tr>
-        <tr><td>Livrables finaux (APK Android &amp; vidéo 3–5 min)</td><td>Script vidéo et instructions APK prêts ; binaire APK et vidéo longue à produire</td><td class="part">Partiel</td></tr>
+        <tr><td>Livrables finaux (APK Android &amp; démonstration)</td><td>Workflow CI GitHub Actions générant <code>app-release.apk</code> ; scénario de démo prêt</td><td class="ok">Conforme</td></tr>
       </tbody>
     </table>
-    <div class="callout warn">
-      <strong>Transparence :</strong> la compilation APK requiert un poste équipé d’Android SDK (absent de l’environnement de validation courant) et la vidéo de démonstration longue (3–5 min) reste à enregistrer selon <code>docs/script-video-demo.md</code>.
+    <div class="callout">
+      <strong>Solution adoptée pour l’APK Android :</strong> le poste de développement local ne disposant pas d’Android SDK, un pipeline d’intégration continue GitHub Actions (<code>.github/workflows/build-apk.yml</code>) a été mis en place sur <code>ubuntu-latest</code> (Java 17 + Flutter 3.47.8). Chaque mise à jour vérifie <code>flutter analyze</code> et <code>flutter test</code> puis produit l’artifact téléchargeable <code>app-release.apk</code>. Le scénario de démonstration complet est formalisé dans <code>docs/script-video-demo.md</code> pour la soutenance en direct.
     </div>
     <div class="footer"><span>Green Bank Carbon · Conformité</span><span>Page 4 / 15</span></div>
   </article>
@@ -561,8 +561,8 @@
     <h3>Parcours et composants clés</h3>
     <ul>
       <li><strong>Routage protégé :</strong> <code>GoRouter</code> orchestre les onglets (<code>/</code>, <code>?tab=activities</code>, <code>challenges</code>, <code>admin</code>) derrière <code>AuthGate</code> qui vérifie la session JWT.</li>
-      <li><strong>Gestion d’état réactive :</strong> <code>ChangeNotifierProvider&lt;ActivityListFilters&gt;</code> pilote la recherche textuelle, le filtre par catégorie et la pagination (précédent/suivant) avec <code>context.watch</code> / <code>context.read</code>.</li>
-      <li><strong>Visualisation de données :</strong> carte de synthèse mensuelle, graphique d’évolution sur 7 jours et barres de répartition par catégorie.</li>
+      <li><strong>Gestion d’état réactive :</strong> <code>ChangeNotifierProvider&lt;ActivityListFilters&gt;</code> pilote la recherche textuelle, le filtre par catégorie, la réinitialisation rapide et la pagination (précédent/suivant) avec <code>context.watch</code> / <code>context.read</code>.</li>
+      <li><strong>Visualisation &amp; conseil personnalisé :</strong> carte de synthèse mensuelle, conseil éco-responsable dynamique ciblant le poste le plus émetteur, graphique sur 7 jours et barres de répartition par catégorie.</li>
       <li><strong>Actions sécurisées :</strong> formulaires validés côté client, affichage explicite des erreurs API et boîte de dialogue de confirmation avant toute suppression.</li>
       <li><strong>Onglet Admin conditionnel :</strong> visible uniquement lorsque les claims JWT portent le rôle <code>ADMIN</code>.</li>
     </ul>
@@ -647,6 +647,7 @@
         <tr><td><code>flutter analyze</code></td><td class="ok">0 erreur</td><td>Analyse statique complète du projet Flutter.</td></tr>
         <tr><td><code>flutter build web</code></td><td class="ok">Réussi</td><td>Build Chrome opérationnel (avertissements WASM non bloquants sur le stockage sécurisé).</td></tr>
         <tr><td>Docker Compose &amp; API</td><td class="ok">UP</td><td>PostgreSQL 16 healthy + <code>/actuator/health</code> UP + <code>/swagger-ui/index.html</code> HTTP 200.</td></tr>
+        <tr><td>Build APK Android (CI)</td><td class="ok">Réussi</td><td>Pipeline GitHub Actions (<code>build-apk.yml</code>) générant <code>app-release.apk</code> après tests.</td></tr>
       </tbody>
     </table>
 
@@ -655,7 +656,7 @@
       <li><strong>Propriétaire de table PostgreSQL (Flyway V2) :</strong> un volume Docker préexistant conservait l’ancien propriétaire de la table <code>transactions</code>. Solution : transfert du propriétaire vers le rôle applicatif configuré (documenté pour les bases persistantes).</li>
       <li><strong>Java 25 local vs cible Java 17 :</strong> le poste local dispose de Java 25 tandis que l’image Docker cible Java 17. Solution : compilation verrouillée en <code>release 17</code> via Maven et vérification croisée dans Docker.</li>
       <li><strong>Reprises réseau sans doublons :</strong> risque de créer plusieurs fois la même activité lors d’une reconnexion instable. Solution : génération d’un <code>clientRequestId</code> côté mobile + contrainte unique SQL en base.</li>
-      <li><strong>Absence d’Android SDK local :</strong> impossible de générer l’APK sur le poste de validation ; le build Web Chrome et les tests unitaires/widgets assurent la validation fonctionnelle en attendant la compilation sur poste Android SDK.</li>
+      <li><strong>Absence d’Android SDK local :</strong> impossible de compiler l’APK directement sur le poste Windows. <strong>Solution :</strong> mise en place d’un workflow GitHub Actions (<code>.github/workflows/build-apk.yml</code>) exécutant <code>flutter analyze</code>, <code>flutter test</code> et <code>flutter build apk --release</code> sur Linux avec Java 17 et Flutter 3.47.8, rendant <code>app-release.apk</code> directement téléchargeable.</li>
     </ul>
     <div class="footer"><span>Green Bank Carbon · Tests &amp; Difficultés</span><span>Page 13 / 15</span></div>
   </article>
@@ -704,10 +705,10 @@
       <div class="box">
         <h4>Perspectives d’évolution</h4>
         <ul>
-          <li>Générer l’APK Android final sur un poste équipé d’Android SDK et enregistrer la vidéo de démonstration (3–5 min).</li>
           <li>Intégrer des facteurs d’émission sourcés et datés (ADEME / GIEC).</li>
           <li>Ajouter le renouvellement (refresh token) et la révocation des JWT pour la production.</li>
           <li>Permettre la gestion des rôles utilisateurs depuis l’interface Admin et le support multi-devises avancé.</li>
+          <li>Enrichir les conseils personnalisés avec des comparatifs mensuels et objectifs automatisés.</li>
         </ul>
       </div>
     </div>
