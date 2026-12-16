@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green Bank Carbon — Soutenance</title>
+  <style>
+    :root { font-family: "Segoe UI", Arial, sans-serif; color: #eff8f2; background: #081c18; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    .slide { display: none; min-height: 100vh; padding: 8vh 10vw 12vh; background: radial-gradient(circle at 85% 15%, #1b6348 0, transparent 35%), linear-gradient(135deg, #081c18, #102d25); }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { color: #91d4a9; letter-spacing: .15em; font-weight: 700; text-transform: uppercase; }
+    h1 { max-width: 900px; margin: 2vh 0; font-size: clamp(3rem, 8vw, 6.8rem); line-height: .98; }
+    h2 { margin: 2vh 0 4vh; color: #a4e1b5; font-size: clamp(2.2rem, 5vw, 4rem); }
+    p, li { max-width: 980px; color: #d3e6da; font-size: clamp(1.1rem, 2vw, 1.65rem); line-height: 1.5; }
+    ul { display: grid; gap: 1.5vh; padding-left: 1.1em; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 2vh; margin-top: 2vh; }
+    .card { padding: 2.5vh 2vw; border: 1px solid #47795e; border-radius: 18px; background: #ffffff0b; }
+    .card strong { display: block; margin-bottom: 1vh; color: #a4e1b5; font-size: 1.35rem; }
+    .metric { color: #b7efc4; font-size: clamp(2.3rem, 5vw, 4rem); font-weight: 800; }
+    .bar { height: 12px; margin: 2vh 0; overflow: hidden; border-radius: 9px; background: #294438; }
+    .bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4bbe81, #c0e987); }
+    .controls { position: fixed; right: 3vw; bottom: 3vh; display: flex; align-items: center; gap: 12px; }
+    button { padding: 10px 16px; border: 1px solid #71b78a; border-radius: 10px; color: white; background: #164531; font: inherit; cursor: pointer; }
+    button:hover { background: #236244; }
+    #counter { min-width: 70px; text-align: center; color: #b7efc4; }
+    .note { margin-top: 4vh; color: #9ab4a4; font-size: .95rem; }
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      .slide { display: flex !important; width: 297mm; height: 210mm; min-height: 210mm; padding: 16mm 22mm 20mm; break-after: page; }
+      .slide:last-of-type { break-after: auto; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="slide active" aria-label="Titre">
+      <div class="eyebrow">Projet d’application mobile · 2026</div>
+      <h1>Green Bank<br>Carbon</h1>
+      <p>Rendre visible l’empreinte estimée de ses activités, suivre son évolution et agir.</p>
+      <p class="note">Présentation de projet · état au 16 décembre 2026</p>
+    </section>
+    <section class="slide" aria-label="Problème">
+      <div class="eyebrow">01 · Le besoin</div>
+      <h2>Comprendre avant d’agir</h2>
+      <ul>
+        <li>Les émissions quotidiennes sont dispersées entre plusieurs catégories.</li>
+        <li>Les montants seuls n’indiquent pas les postes d’impact dominants.</li>
+        <li>Une vue simple peut aider à repérer les tendances et suivre un objectif.</li>
+      </ul>
+      <p class="note">Les résultats de l’application sont des estimations, pas une mesure certifiée.</p>
+    </section>
+    <section class="slide" aria-label="Solution">
+      <div class="eyebrow">02 · La solution</div>
+      <h2>Du suivi à la progression</h2>
+      <div class="cards">
+        <div class="card"><strong>Enregistrer</strong>Ajouter, corriger ou supprimer une activité.</div>
+        <div class="card"><strong>Comprendre</strong>Consulter l’évolution et les catégories contributrices.</div>
+        <div class="card"><strong>Agir</strong>Rejoindre un défi et suivre sa progression.</div>
+        <div class="card"><strong>Continuer</strong>Mettre des changements en attente sans réseau.</div>
+      </div>
+    </section>
+    <section class="slide" aria-label="Architecture">
+      <div class="eyebrow">03 · Architecture</div>
+      <h2>Client, API, base de données</h2>
+      <div class="cards">
+        <div class="card"><strong>Flutter</strong>Interface responsive pour Chrome et Android.</div>
+        <div class="card"><strong>Spring Boot</strong>API REST, JWT, règles métier et validation.</div>
+        <div class="card"><strong>PostgreSQL</strong>Persistance relationnelle et migrations Flyway.</div>
+      </div>
+      <p class="note">Docker Compose fournit un environnement local; Swagger décrit l’API.</p>
+    </section>
+    <section class="slide" aria-label="Parcours">
+      <div class="eyebrow">04 · Parcours principal</div>
+      <h2>Une activité devient un indicateur</h2>
+      <div class="cards">
+        <div class="card"><strong>1 · Saisie</strong>Catégorie, montant, devise et date.</div>
+        <div class="card"><strong>2 · Calcul</strong>Application du facteur carbone configuré.</div>
+        <div class="card"><strong>3 · Historique</strong>Émission associée à l’activité persistée.</div>
+        <div class="card"><strong>4 · Visualisation</strong>Total, tendance et répartition.</div>
+      </div>
+    </section>
+    <section class="slide" aria-label="Interface">
+      <div class="eyebrow">05 · Expérience</div>
+      <h2>Une interface qui explique l’état</h2>
+      <ul>
+        <li>Material 3, mise en page responsive, navigation GoRouter et gestion d’état Provider.</li>
+        <li>Formulaires validés et erreurs API visibles.</li>
+        <li>Actions de modification et suppression avec confirmation.</li>
+        <li>Recherche, filtre par catégorie et pagination de l’historique.</li>
+        <li>Défis, progression et administration accessibles selon le rôle.</li>
+      </ul>
+    </section>
+    <section class="slide" aria-label="Hors-ligne">
+      <div class="eyebrow">06 · Résilience</div>
+      <h2>Le réseau peut s’interrompre</h2>
+      <div class="cards">
+        <div class="card"><strong>Cache</strong>Activités locales chiffrées et isolées par compte.</div>
+        <div class="card"><strong>File d’attente</strong>Créations, modifications et suppressions visibles.</div>
+        <div class="card"><strong>Reprise sûre</strong>Clé idempotente et contrainte unique côté serveur.</div>
+      </div>
+      <p class="note">Défis et opérations d’administration nécessitent encore une connexion.</p>
+    </section>
+    <section class="slide" aria-label="Administration">
+      <div class="eyebrow">07 · Gouvernance</div>
+      <h2>Référentiels contrôlés</h2>
+      <ul>
+        <li>Gestion des catégories, facteurs carbone et défis.</li>
+        <li>API vérifie le rôle ADMIN; cacher un onglet ne suffit pas pour sécuriser.</li>
+        <li>Comptes visibles en lecture seule; changement de rôles non disponible dans l’UI.</li>
+        <li>Facteurs carbone de démonstration à sourcer avant un usage externe.</li>
+      </ul>
+    </section>
+    <section class="slide" aria-label="Sécurité">
+      <div class="eyebrow">08 · Sécurité</div>
+      <h2>Accès par identité et rôle</h2>
+      <div class="cards">
+        <div class="card"><strong>JWT</strong>Ressources protégées et rôle vérifié au serveur.</div>
+        <div class="card"><strong>Mot de passe</strong>Hachage BCrypt côté backend.</div>
+        <div class="card"><strong>Données</strong>Activités liées au principal authentifié.</div>
+        <div class="card"><strong>Stockage local</strong>Jeton sécurisé; cache Hive chiffré.</div>
+      </div>
+      <p class="note">Révocation et rotation des jetons restent à concevoir.</p>
+    </section>
+    <section class="slide" aria-label="Résultats">
+      <div class="eyebrow">09 · Résultats vérifiés</div>
+      <h2>Une base testée</h2>
+      <div class="cards">
+        <div class="card"><span class="metric">31</span><strong>tests backend</strong>0 échec, 0 erreur; PostgreSQL Testcontainers.</div>
+        <div class="card"><span class="metric">29</span><strong>tests Flutter</strong>API, cache, hors-ligne, filtres et pagination.</div>
+        <div class="card"><span class="metric">UP</span><strong>API locale</strong>Healthcheck validé après V2.</div>
+      </div>
+      <p class="note">Analyse Flutter sans erreur; build Web standard réussi avec avertissements WASM non bloquants.</p>
+    </section>
+    <section class="slide" aria-label="Limites">
+      <div class="eyebrow">10 · Limites</div>
+      <h2>Ce qu’il reste à valider</h2>
+      <ul>
+        <li>APK Android et exécution sur émulateur : SDK absent; commandes de build dans le README.</li>
+        <li>Vidéo actuelle : démonstration courte de 24,7 s; la vidéo exigée de 3 à 5 minutes reste à enregistrer.</li>
+        <li>Sources et hypothèses des facteurs carbone.</li>
+        <li>Révocation JWT, gestion des rôles et stratégie de production.</li>
+      </ul>
+    </section>
+    <section class="slide" aria-label="Répartition des contributions">
+      <div class="eyebrow">Équipe · Répartition déclarée</div>
+      <h2>Participation au projet</h2>
+      <div class="cards">
+        <div class="card"><span class="metric">55 %</span><strong>Youssef Naib</strong>Contribution principale.</div>
+        <div class="card"><span class="metric">15 %</span><strong>Coéquipier 1</strong>Nom et tâches à préciser.</div>
+        <div class="card"><span class="metric">15 %</span><strong>Coéquipier 2</strong>Nom et tâches à préciser.</div>
+        <div class="card"><span class="metric">15 %</span><strong>Coéquipier 3</strong>Nom et tâches à préciser.</div>
+      </div>
+      <p class="note">Pourcentages communiqués par l’équipe, total 100 %. Remplacer les noms provisoires et détailler les contributions réelles avant remise.</p>
+    </section>
+    <section class="slide" aria-label="Conclusion">
+      <div class="eyebrow">Conclusion</div>
+      <h2>Une plateforme de sensibilisation, prête à évoluer</h2>
+      <p>Le cœur du parcours est en place: activités, tableau de bord, défis, administration et continuité hors-ligne. Les contrôles automatisés sont verts; les validations de plateforme, la preuve vidéo et la qualité des facteurs constituent les prochaines étapes.</p>
+      <p class="note">Merci · Questions</p>
+    </section>
+  </main>
+  <nav class="controls" aria-label="Contrôles de présentation">
+    <button id="previous" type="button" aria-label="Diapositive précédente">←</button>
+    <span id="counter" aria-live="polite"></span>
+    <button id="next" type="button" aria-label="Diapositive suivante">→</button>
+  </nav>
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let active = 0;
+    function showSlide(index) {
+      active = (index + slides.length) % slides.length;
+      slides.forEach((slide, position) => {
+        slide.classList.toggle('active', position === active);
+        slide.setAttribute('aria-hidden', position === active ? 'false' : 'true');
+      });
+      document.getElementById('counter').textContent = `${active + 1} / ${slides.length}`;
+      history.replaceState(null, '', `#slide-${active + 1}`);
+    }
+    document.getElementById('previous').addEventListener('click', () => showSlide(active - 1));
+    document.getElementById('next').addEventListener('click', () => showSlide(active + 1));
+    document.addEventListener('keydown', event => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) showSlide(active + 1);
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) showSlide(active - 1);
+    });
+    const initial = Number(location.hash.replace('#slide-', ''));
+    showSlide(Number.isInteger(initial) && initial > 0 ? initial - 1 : 0);
+  </script>
+</body>
+</html>

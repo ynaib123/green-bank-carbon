@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../data/auth_api.dart';
 import '../../data/carbon_api.dart';
+import '../../data/offline_carbon_repository.dart';
 import '../dashboard/carbon_home_page.dart';
 import 'auth_page.dart';
 
@@ -23,8 +26,17 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> {
   String? _token;
+  CarbonApi? _carbonApi;
+  OfflineCarbonRepository? _offlineRepository;
   bool _isLoading = true;
   String? _error;
+
+  @override
+  void dispose() {
+    final repository = _offlineRepository;
+    if (repository != null) unawaited(repository.close());
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -35,6 +47,9 @@ class _AuthGateState extends State<AuthGate> {
   Future<void> _restoreSession() async {
     try {
       final token = await widget.tokenStore.read();
+      if (token != null) {
+        await _activateSession(token);
+      }
       if (!mounted) return;
       setState(() {
         _token = token;
@@ -52,6 +67,10 @@ class _AuthGateState extends State<AuthGate> {
 
   Future<void> _signedIn() async {
     final token = await widget.tokenStore.read();
+    if (token == null) {
+      throw StateError('Aucun jeton n’a été enregistré après la connexion.');
+    }
+    await _activateSession(token);
     if (!mounted) return;
     setState(() {
       _token = token;
@@ -61,8 +80,25 @@ class _AuthGateState extends State<AuthGate> {
 
   Future<void> _signedOut() async {
     await widget.authRepository.logout();
+    await _offlineRepository?.close();
     if (!mounted) return;
-    setState(() => _token = null);
+    setState(() {
+      _token = null;
+      _carbonApi = null;
+      _offlineRepository = null;
+    });
+  }
+
+  Future<void> _activateSession(String token) async {
+    await _offlineRepository?.close();
+    final api = CarbonApi(baseUrl: widget.baseUrl, accessToken: token);
+    final repository = await OfflineCarbonRepository.open(api: api);
+    if (!mounted) {
+      await repository.close();
+      return;
+    }
+    _carbonApi = api;
+    _offlineRepository = repository;
   }
 
   @override
@@ -97,7 +133,8 @@ class _AuthGateState extends State<AuthGate> {
       );
     }
     return CarbonHomePage(
-      repository: CarbonApi(baseUrl: widget.baseUrl, accessToken: _token!),
+      repository: _offlineRepository!,
+      adminRepository: _carbonApi,
       onLogout: _signedOut,
     );
   }

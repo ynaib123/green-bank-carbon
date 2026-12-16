@@ -42,7 +42,7 @@ class TransactionControllerTest {
     @Test
     void create_usesAuthenticatedUserAndReturnsCreatedTransaction() throws Exception {
         TransactionCreateRequest request = new TransactionCreateRequest(
-                "groceries", "MA", "mobile", new BigDecimal("120.50"), "MAD");
+                "groceries", "MA", "mobile", new BigDecimal("120.50"), "MAD", null);
         TransactionResponse saved = response(10L, 7L, "GROCERIES", "120.50", "0.241");
         when(service.create(any(TransactionCreateRequest.class), org.mockito.ArgumentMatchers.eq(7L)))
                 .thenReturn(saved);
@@ -81,7 +81,7 @@ class TransactionControllerTest {
 
     @Test
     void list_returnsOnlyAuthenticatedUsersPage() throws Exception {
-        when(service.listByUser(7L, "", PageRequest.of(
+        when(service.listByUser(7L, "", "", PageRequest.of(
                 0, 20, Sort.by(Sort.Direction.DESC, "createdAt"))))
                 .thenReturn(new PageImpl<>(List.of(response(1L, 7L, "GROCERIES", "10.00", "0.020"))));
 
@@ -90,6 +90,32 @@ class TransactionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(1))
                 .andExpect(jsonPath("$.content[0].userId").value(7));
+    }
+
+    @Test
+    void list_appliesCategoryAndTextSearchToAuthenticatedUser() throws Exception {
+        when(service.listByUser(7L, "TRANSPORT", "train", PageRequest.of(
+                1, 10, Sort.by(Sort.Direction.ASC, "amount"))))
+                .thenReturn(new PageImpl<>(List.of(response(2L, 7L, "TRANSPORT", "12.00", "0.024"))));
+
+        mvc.perform(get("/api/transactions")
+                        .with(jwt().jwt(token -> token.subject("7")))
+                        .param("category", "TRANSPORT")
+                        .param("search", "train")
+                        .param("page", "1")
+                        .param("size", "10")
+                        .param("sortBy", "amount")
+                        .param("direction", "ASC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(2));
+    }
+
+    @Test
+    void list_rejectsSearchLongerThan100Characters() throws Exception {
+        mvc.perform(get("/api/transactions")
+                        .with(jwt().jwt(token -> token.subject("7")))
+                        .param("search", "a".repeat(101)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -104,6 +130,26 @@ class TransactionControllerTest {
     void protectedEndpoints_rejectRequestsWithoutToken() throws Exception {
         mvc.perform(get("/api/transactions"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void cors_preflightAllowsLocalFlutterWebOrigin() throws Exception {
+        mvc.perform(options("/api/auth/login")
+                        .header("Origin", "http://localhost:59885")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "content-type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:59885"))
+                .andExpect(header().exists("Access-Control-Allow-Methods"))
+                .andExpect(header().exists("Access-Control-Allow-Headers"));
+    }
+
+    @Test
+    void cors_preflightRejectsUntrustedOrigin() throws Exception {
+        mvc.perform(options("/api/auth/login")
+                        .header("Origin", "https://untrusted.example")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -6,6 +6,7 @@ import com.greenbank.transaction_service.entity.CarbonFactor;
 import com.greenbank.transaction_service.repository.ActivityCategoryRepository;
 import com.greenbank.transaction_service.repository.CarbonFactorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,12 @@ public class ReferenceDataService {
 
     public List<ActivityCategoryResponse> listCategories() {
         return categories.findAllByActiveTrueOrderByDisplayNameAsc().stream()
+                .map(this::categoryResponse)
+                .toList();
+    }
+
+    public List<ActivityCategoryResponse> listAllCategories() {
+        return categories.findAll(Sort.by(Sort.Direction.ASC, "displayName")).stream()
                 .map(this::categoryResponse)
                 .toList();
     }

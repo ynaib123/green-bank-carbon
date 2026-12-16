@@ -31,6 +31,12 @@ public class ChallengeService {
                 .toList();
     }
 
+    public List<ChallengeResponse> listAll() {
+        return challenges.findAll().stream()
+                .map(this::response)
+                .toList();
+    }
+
     public List<ChallengeProgressResponse> listMyProgress(Long userId) {
         return participations.findAllByUserIdOrderByJoinedAtDesc(userId).stream()
                 .map(participation -> progress(participation, userId))

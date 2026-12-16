@@ -23,8 +23,7 @@ public class ChallengeParticipation {
     private Challenge challenge;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false,
-            foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    @JoinColumn(name = "user_id", nullable = false)
     private AppUser user;
 
     @Column(nullable = false)
